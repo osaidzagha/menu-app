@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { formatFils } from "@/lib/customer/format";
 import { saveActiveOrder, useCart, writeCart } from "@/lib/customer/cart-store";
 import { strings } from "@/lib/strings";
+import { themeStyle, type Theme } from "@/lib/branding";
 import { placeOrder } from "../actions";
 
 const t = strings.customer;
@@ -15,11 +16,13 @@ export function CartView({
   token,
   paused,
   table,
+  theme,
 }: {
   slug: string;
   token: string;
   paused: boolean;
   table: string;
+  theme: Theme;
 }) {
   const router = useRouter();
   const cart = useCart(token);
@@ -76,7 +79,7 @@ export function CartView({
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 p-4 pb-32">
+    <div style={themeStyle(theme)} className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 p-4 pb-32">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">{t.cartTitle}</h1>
         <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">{t.table(table)}</span>
@@ -157,7 +160,7 @@ export function CartView({
               type="button"
               onClick={submit}
               disabled={pending || paused}
-              className="h-12 rounded-xl bg-zinc-900 font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+              className="h-12 rounded-xl bg-[var(--brand)] font-medium text-[var(--on-brand)] disabled:opacity-60"
             >
               {pending ? t.placing : t.place}
             </button>

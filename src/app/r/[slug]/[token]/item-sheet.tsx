@@ -110,7 +110,7 @@ export function ItemSheet({
                   <label
                     key={c.id}
                     className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${
-                      on ? "border-zinc-900 dark:border-zinc-100" : "border-zinc-200 dark:border-zinc-800"
+                      on ? "border-[var(--brand)] ring-1 ring-[var(--brand)]" : "border-zinc-200 dark:border-zinc-800"
                     } ${!c.available || full ? "opacity-50" : ""}`}
                   >
                     <span className="flex items-center gap-3">
@@ -121,7 +121,7 @@ export function ItemSheet({
                         disabled={!c.available || full}
                         onChange={() => toggle(g, c.id)}
                         onClick={() => g.max === 1 && on && !g.required && toggle(g, c.id)}
-                        className="h-5 w-5"
+                        className="h-5 w-5 accent-[var(--brand)]"
                       />
                       <span>
                         {g.type === "removals" ? `${t.noRemove} ${c.name}` : c.name}
@@ -159,7 +159,7 @@ export function ItemSheet({
             type="button"
             onClick={add}
             disabled={!valid || paused}
-            className="h-11 flex-1 rounded-lg bg-zinc-900 px-4 font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+            className="h-11 flex-1 rounded-lg bg-[var(--brand)] px-4 font-medium text-[var(--on-brand)] disabled:opacity-50"
           >
             {t.addFor(formatFils(unit * qty))}
           </button>

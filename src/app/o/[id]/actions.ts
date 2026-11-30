@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { makeTheme, type Theme } from "@/lib/branding";
 
 export type OrderStatusData = {
   number: number;
@@ -8,6 +9,7 @@ export type OrderStatusData = {
   table: string;
   total: string;
   orderMoreUrl: string;
+  theme: Theme;
 } | null;
 
 // Public: access requires order id + secret.
@@ -22,7 +24,7 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
   if (!order || order.secret !== secret) return null;
   const [{ data: table }, { data: restaurant }] = await Promise.all([
     admin.from("tables").select("label, token").eq("id", order.table_id).maybeSingle(),
-    admin.from("restaurants").select("slug").eq("id", order.restaurant_id).maybeSingle(),
+    admin.from("restaurants").select("slug, brand_color, font_key").eq("id", order.restaurant_id).maybeSingle(),
   ]);
   return {
     number: order.order_number,
@@ -30,5 +32,6 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
     table: table?.label ?? "",
     total: Number(order.total).toFixed(3),
     orderMoreUrl: restaurant && table ? `/r/${restaurant.slug}/${table.token}` : "/",
+    theme: makeTheme(restaurant?.brand_color ?? "", restaurant?.font_key ?? ""),
   };
 }

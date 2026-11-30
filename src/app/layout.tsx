@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/nunito";
+import "@fontsource-variable/playfair-display";
 import "./globals.css";
 
 export const metadata: Metadata = {

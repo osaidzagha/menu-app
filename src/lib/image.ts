@@ -1,8 +1,8 @@
-// Client-side only: shrink a photo before upload (max 1000px, WebP).
-export async function compressImage(file: File): Promise<File> {
+// Client-side only: shrink a photo before upload (default max 1000px, WebP).
+export async function compressImage(file: File, maxSide = 1000): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);

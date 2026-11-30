@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getOrderStatus, type OrderStatusData } from "./actions";
 import { markOrderDone } from "@/lib/customer/cart-store";
 import { strings } from "@/lib/strings";
+import { themeStyle } from "@/lib/branding";
 
 const t = strings.customer.status;
 const STEPS = ["new", "preparing", "ready", "served"] as const;
@@ -39,7 +40,7 @@ export function StatusView({
   const index = STEPS.indexOf(data.status as (typeof STEPS)[number]);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-6 p-6 text-center">
+    <main style={themeStyle(data.theme)} className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-6 p-6 text-center">
       <div className="mt-6 flex flex-col gap-1">
         <h1 className="text-5xl font-bold">#{data.number}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">{t.table(data.table)}</p>
@@ -57,7 +58,7 @@ export function StatusView({
               aria-current={i === index ? "step" : undefined}
               className={`flex items-center gap-3 rounded-xl border p-4 ${
                 i === index
-                  ? "border-zinc-900 bg-zinc-100 font-semibold dark:border-zinc-100 dark:bg-zinc-800"
+                  ? "border-[var(--brand)] bg-zinc-100 font-semibold ring-1 ring-[var(--brand)] dark:bg-zinc-800"
                   : i < index
                     ? "border-zinc-200 text-zinc-500 dark:border-zinc-800"
                     : "border-zinc-200 text-zinc-400 dark:border-zinc-800"
@@ -77,7 +78,7 @@ export function StatusView({
       </p>
       <Link
         href={data.orderMoreUrl}
-        className="rounded-xl bg-zinc-900 px-6 py-3 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+        className="rounded-xl bg-[var(--brand)] px-6 py-3 font-medium text-[var(--on-brand)]"
       >
         {t.orderMore}
       </Link>

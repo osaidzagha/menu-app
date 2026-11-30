@@ -25,6 +25,7 @@ async function Menu({ params }: { params: PageProps<"/r/[slug]/[token]">["params
       slug={slug}
       token={token}
       restaurant={ctx.restaurant}
+      theme={ctx.theme}
       table={ctx.table}
       menu={menu}
     />

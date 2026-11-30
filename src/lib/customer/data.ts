@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { toFils } from "./format";
+import { makeTheme, type Theme } from "@/lib/branding";
 
 export type MenuChoice = { id: string; name: string; delta: number; available: boolean };
 export type MenuGroup = {
@@ -29,7 +30,8 @@ export type CustomerContext =
   | { state: "unavailable" }
   | {
       state: "ok";
-      restaurant: { id: string; name: string; logoUrl: string | null; paused: boolean };
+      restaurant: { id: string; name: string; logoUrl: string | null; coverUrl: string | null; paused: boolean };
+      theme: Theme;
       table: { id: string; label: string };
     };
 
@@ -39,7 +41,7 @@ export async function getCustomerContext(slug: string, token: string): Promise<C
   const admin = createAdminClient();
   const { data: restaurant } = await admin
     .from("restaurants")
-    .select("id, name, logo_url, is_active, ordering_paused")
+    .select("id, name, logo_url, cover_url, brand_color, font_key, is_active, ordering_paused")
     .eq("slug", slug)
     .maybeSingle();
   if (!restaurant) return { state: "invalid" };
@@ -58,8 +60,10 @@ export async function getCustomerContext(slug: string, token: string): Promise<C
       id: restaurant.id,
       name: restaurant.name,
       logoUrl: restaurant.logo_url,
+      coverUrl: restaurant.cover_url,
       paused: restaurant.ordering_paused,
     },
+    theme: makeTheme(restaurant.brand_color, restaurant.font_key),
     table: { id: table.id, label: table.label },
   };
 }
