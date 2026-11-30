@@ -59,6 +59,7 @@ export async function saveGroup(_prev: GroupFormState, formData: FormData): Prom
         .eq("restaurant_id", restaurantId);
     }
     revalidatePath(PATH);
+    revalidatePath(`${PATH}/${id}`);
     redirect(`${PATH}/${id}`);
   }
 
