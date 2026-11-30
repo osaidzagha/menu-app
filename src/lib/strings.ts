@@ -18,6 +18,7 @@ export const strings = {
   },
   nav: {
     orders: "Orders",
+    availability: "Availability",
     menu: "Menu",
     restaurants: "Restaurants",
     signOut: "Sign out",
@@ -63,6 +64,19 @@ export const strings = {
       missingKey: "The server is missing SUPABASE_SERVICE_ROLE_KEY. Add it to .env.local and restart.",
       generic: "Something went wrong. Nothing was created. Try again.",
     },
+  },
+  availability: {
+    title: "Availability",
+    hint: "Tap a switch to mark something available or sold out. Changes apply to customers right away.",
+    search: "Search items and choices",
+    items: "Items",
+    choices: "Option choices",
+    noItems: "No items yet.",
+    noChoices: "No option choices yet.",
+    noMatches: "Nothing matches your search.",
+    uncategorized: "Uncategorized",
+    soldOut: "Sold out",
+    failed: "Could not save that change. Try again.",
   },
   menu: {
     tabs: { items: "Items", options: "Options", categories: "Categories" },
