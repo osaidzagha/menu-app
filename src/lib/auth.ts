@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type Role = "super_admin" | "owner" | "staff";
@@ -24,6 +25,9 @@ export function homeFor(role: Role): string {
  * gate; this is for routing and UI.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
+  // Session checks must run per request, never during prerender/prefetch
+  // (Supabase reads the clock to validate the token).
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
