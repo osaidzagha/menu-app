@@ -1,0 +1,32 @@
+import { Suspense } from "react";
+import { getCustomerContext, getMenu } from "@/lib/customer/data";
+import { strings } from "@/lib/strings";
+import { Notice } from "@/components/notice";
+import { MenuView } from "./menu-view";
+
+const t = strings.customer;
+
+export default function MenuPage({ params }: PageProps<"/r/[slug]/[token]">) {
+  return (
+    <Suspense fallback={<p className="p-6 text-center">{strings.loading}</p>}>
+      <Menu params={params} />
+    </Suspense>
+  );
+}
+
+async function Menu({ params }: { params: PageProps<"/r/[slug]/[token]">["params"] }) {
+  const { slug, token } = await params;
+  const ctx = await getCustomerContext(slug, token);
+  if (ctx.state === "invalid") return <Notice title={t.invalidTitle} body={t.invalidBody} />;
+  if (ctx.state === "unavailable") return <Notice title={t.unavailableTitle} body={t.unavailableBody} />;
+  const menu = await getMenu(ctx.restaurant.id);
+  return (
+    <MenuView
+      slug={slug}
+      token={token}
+      restaurant={ctx.restaurant}
+      table={ctx.table}
+      menu={menu}
+    />
+  );
+}
