@@ -30,6 +30,11 @@ async function Header() {
           <Link href="/dashboard/orders" className="font-medium">
             {strings.nav.orders}
           </Link>
+          {session.role === "owner" && (
+            <Link href="/dashboard/menu/categories" className="font-medium">
+              {strings.nav.menu}
+            </Link>
+          )}
         </nav>
       </div>
       <div className="flex items-center gap-3 text-sm">
