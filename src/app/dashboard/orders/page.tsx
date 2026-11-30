@@ -1,21 +1,34 @@
 import { Suspense } from "react";
 import { requireSession } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { strings } from "@/lib/strings";
+import { OrdersBoard } from "./board";
+import { BOARD_ORDER_SELECT, BOARD_REQUEST_SELECT, type BoardOrder, type BoardRequest } from "./types";
 
 export default function OrdersPage() {
   return (
-    <main className="flex-1 p-4">
-      <h1 className="mb-2 text-xl font-semibold">{strings.orders.title}</h1>
-      <Suspense fallback={<p>{strings.loading}</p>}>
-        <OrdersBoard />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-4">{strings.loading}</p>}>
+      <Board />
+    </Suspense>
   );
 }
 
-async function OrdersBoard() {
-  await requireSession(["owner", "staff"]);
+async function Board() {
+  const session = await requireSession(["owner", "staff"]);
+  const supabase = await createClient();
+  const restaurantId = session.restaurant!.id;
+  const [orders, requests, restaurant] = await Promise.all([
+    supabase.from("orders").select(BOARD_ORDER_SELECT).eq("restaurant_id", restaurantId)
+      .in("status", ["new", "preparing", "ready"]).order("created_at"),
+    supabase.from("table_requests").select(BOARD_REQUEST_SELECT).eq("restaurant_id", restaurantId)
+      .eq("status", "open").order("created_at"),
+    supabase.from("restaurants").select("ordering_paused").eq("id", restaurantId).single(),
+  ]);
   return (
-    <p className="text-zinc-600 dark:text-zinc-400">{strings.orders.comingSoon}</p>
+    <OrdersBoard
+      initialOrders={(orders.data ?? []) as unknown as BoardOrder[]}
+      initialRequests={(requests.data ?? []) as unknown as BoardRequest[]}
+      initialPaused={restaurant.data?.ordering_paused ?? false}
+    />
   );
 }

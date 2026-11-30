@@ -7,6 +7,7 @@ import { formatFils } from "@/lib/customer/format";
 import { readActiveOrder, useCart, type ActiveOrder } from "@/lib/customer/cart-store";
 import { strings } from "@/lib/strings";
 import { ItemSheet } from "./item-sheet";
+import { ServiceButtons } from "./service-buttons";
 
 const t = strings.customer;
 
@@ -88,6 +89,8 @@ export function MenuView({
           </nav>
         )}
       </header>
+
+      <ServiceButtons slug={slug} token={token} />
 
       {restaurant.paused && (
         <p role="status" className="m-4 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
