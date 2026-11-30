@@ -341,6 +341,7 @@ export const strings = {
       generic: "We could not place your order. Please try again.",
     },
     status: {
+      offline: "No connection. Your order is safe; this page will update when you are back online.",
       title: (n: number) => `Order #${n}`,
       table: (label: string) => `Table ${label}`,
       steps: { new: "Received", preparing: "Preparing", ready: "Ready", served: "Served" },

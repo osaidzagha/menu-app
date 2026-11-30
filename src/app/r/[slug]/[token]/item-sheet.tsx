@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MenuGroup, MenuItem } from "@/lib/customer/data";
 import { formatFils } from "@/lib/customer/format";
 import { addLine } from "@/lib/customer/cart-store";
@@ -27,13 +27,17 @@ export function ItemSheet({
   const [picked, setPicked] = useState<Record<string, string[]>>({});
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState("");
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
+    const opener = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
     return () => {
+      opener?.focus?.();
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
@@ -74,11 +78,13 @@ export function ItemSheet({
   return (
     <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/50" onClick={onClose}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={item.name}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-t-2xl bg-white dark:bg-zinc-950"
+        className="flex max-h-[92dvh] outline-none w-full max-w-2xl flex-col rounded-t-2xl bg-white dark:bg-zinc-950"
       >
         <div className="flex-1 overflow-y-auto p-4">
           {item.imageUrl && (

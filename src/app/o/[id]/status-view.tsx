@@ -20,6 +20,7 @@ export function StatusView({
   initial: NonNullable<OrderStatusData>;
 }) {
   const [data, setData] = useState(initial);
+  const [offline, setOffline] = useState(false);
   const finished = data.status === "served" || data.status === "cancelled";
 
   useEffect(() => {
@@ -28,13 +29,28 @@ export function StatusView({
       return;
     }
     // The customer page polls; the staff board uses realtime.
-    const timer = setInterval(async () => {
+    let alive = true;
+    async function refresh() {
       try {
         const next = await getOrderStatus(id, secret);
+        if (!alive) return;
         if (next) setData(next);
-      } catch {}
-    }, 5000);
-    return () => clearInterval(timer);
+        setOffline(false);
+      } catch {
+        if (alive) setOffline(true);
+      }
+    }
+    const timer = setInterval(refresh, 5000);
+    // Phones freeze timers while asleep: catch up as soon as the page is back.
+    const wake = () => document.visibilityState !== "hidden" && refresh();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", wake);
+    };
   }, [id, secret, finished]);
 
   const index = STEPS.indexOf(data.status as (typeof STEPS)[number]);
@@ -45,6 +61,12 @@ export function StatusView({
         <h1 className="text-5xl font-bold">#{data.number}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">{t.table(data.table)}</p>
       </div>
+
+      {offline && !finished && (
+        <p role="status" className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
+          {t.offline}
+        </p>
+      )}
 
       {data.status === "cancelled" ? (
         <p role="status" className="rounded-lg bg-red-100 p-4 text-red-900">
