@@ -352,4 +352,9 @@ export const strings = {
     },
   },
   loading: "Loading...",
+  somethingWrong: "Something went wrong",
+  somethingWrongBody: "Please try again in a moment.",
+  tryAgain: "Try again",
+  notFound: "Page not found",
+  notFoundBody: "This link does not exist.",
 } as const;

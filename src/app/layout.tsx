@@ -8,6 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "menu-app",
   description: "QR table ordering for restaurants and cafes.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
