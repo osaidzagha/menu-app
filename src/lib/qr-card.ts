@@ -75,17 +75,17 @@ export async function renderCard(input: CardInput): Promise<HTMLCanvasElement> {
   // Call to action.
   ctx.fillStyle = "#111111";
   fitText(ctx, strings.tables.card.scan, CARD_W - 160, 110);
-  ctx.fillText(strings.tables.card.scan, CARD_W / 2, band + 120);
+  ctx.fillText(strings.tables.card.scan, CARD_W / 2, band + 100);
 
   // QR: error correction Q, 4-module quiet zone on a white square.
   const qr = document.createElement("canvas");
   await QRCode.toCanvas(qr, input.url, { errorCorrectionLevel: "Q", margin: 4, width: 860, color: { dark: "#000000", light: "#ffffff" } });
-  ctx.drawImage(qr, CARD_W / 2 - 430, band + 200, 860, 860);
+  ctx.drawImage(qr, CARD_W / 2 - 430, band + 170, 860, 860);
 
   // Table number.
   ctx.fillStyle = input.brandColor;
-  fitText(ctx, `${strings.tables.card.table} ${input.label}`, CARD_W - 160, 190, "800");
-  ctx.fillText(`${strings.tables.card.table} ${input.label}`, CARD_W / 2, band + 200 + 860 + 180);
+  fitText(ctx, `${strings.tables.card.table} ${input.label}`, CARD_W - 160, 170, "800");
+  ctx.fillText(`${strings.tables.card.table} ${input.label}`, CARD_W / 2, band + 170 + 860 + 150);
 
   return canvas;
 }
