@@ -1,21 +1,107 @@
 import { Suspense } from "react";
 import { requireSession } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { strings } from "@/lib/strings";
+import { CreateRestaurantForm } from "./create-form";
+import { setRestaurantActive } from "./actions";
 
 export default function AdminRestaurantsPage() {
   return (
-    <main className="flex-1 p-4">
-      <h1 className="mb-2 text-xl font-semibold">{strings.admin.title}</h1>
-      <Suspense fallback={<p>{strings.loading}</p>}>
-        <Content />
-      </Suspense>
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-4 py-6">
+      <h1 className="text-xl font-semibold">{strings.admin.title}</h1>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="font-medium">{strings.admin.addTitle}</h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{strings.admin.addHint}</p>
+        </div>
+        <CreateRestaurantForm />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">{strings.admin.listTitle}</h2>
+        <Suspense fallback={<p>{strings.loading}</p>}>
+          <RestaurantList />
+        </Suspense>
+      </section>
     </main>
   );
 }
 
-async function Content() {
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "Asia/Amman",
+});
+
+async function RestaurantList() {
   await requireSession(["super_admin"]);
+  const supabase = await createClient();
+
+  const [{ data: restaurants }, { data: owners }] = await Promise.all([
+    supabase
+      .from("restaurants")
+      .select("id, name, slug, is_active, created_at")
+      .order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, restaurant_id, name").eq("role", "owner"),
+  ]);
+
+  // Owner emails live in auth.users; read them with the admin client (best effort).
+  const emailById = new Map<string, string>();
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
+    data?.users.forEach((u) => u.email && emailById.set(u.id, u.email));
+  } catch {
+    // Missing service key: the list still works, just without emails.
+  }
+
+  if (!restaurants?.length) {
+    return <p className="text-zinc-600 dark:text-zinc-400">{strings.admin.empty}</p>;
+  }
+
   return (
-    <p className="text-zinc-600 dark:text-zinc-400">{strings.admin.comingSoon}</p>
+    <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+      {restaurants.map((r) => {
+        const owner = owners?.find((o) => o.restaurant_id === r.id);
+        return (
+          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex items-center gap-2">
+                <span className="truncate font-medium">{r.name}</span>
+                <span
+                  className={
+                    r.is_active
+                      ? "rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800 dark:bg-green-950 dark:text-green-300"
+                      : "rounded-full bg-zinc-200 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                  }
+                >
+                  {r.is_active ? strings.admin.active : strings.admin.inactive}
+                </span>
+              </div>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                /{r.slug} · {dateFormat.format(new Date(r.created_at))}
+              </span>
+              {owner && (
+                <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                  {strings.admin.owner}: {owner.name}
+                  {emailById.get(owner.id) ? ` · ${emailById.get(owner.id)}` : ""}
+                </span>
+              )}
+            </div>
+            <form action={setRestaurantActive}>
+              <input type="hidden" name="restaurantId" value={r.id} />
+              <input type="hidden" name="active" value={String(!r.is_active)} />
+              <button
+                type="submit"
+                className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
+              >
+                {r.is_active ? strings.admin.deactivate : strings.admin.activate}
+              </button>
+            </form>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
