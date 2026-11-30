@@ -31,7 +31,7 @@ async function Header() {
             {strings.nav.orders}
           </Link>
           {session.role === "owner" && (
-            <Link href="/dashboard/menu/categories" className="font-medium">
+            <Link href="/dashboard/menu/items" className="font-medium">
               {strings.nav.menu}
             </Link>
           )}
