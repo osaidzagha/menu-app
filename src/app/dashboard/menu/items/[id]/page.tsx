@@ -24,7 +24,7 @@ async function Form({ params }: { params: PageProps<"/dashboard/menu/items/[id]"
 
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
-  const [{ data: item }, { data: categories }] = await Promise.all([
+  const [{ data: item }, { data: categories }, { data: groups }, { data: links }] = await Promise.all([
     supabase
       .from("items")
       .select("id, name, description, base_price, category_id, is_available, image_url")
@@ -38,7 +38,20 @@ async function Form({ params }: { params: PageProps<"/dashboard/menu/items/[id]"
       .eq("restaurant_id", restaurantId)
       .is("deleted_at", null)
       .order("sort_order"),
+    supabase
+      .from("option_groups")
+      .select("id, name")
+      .eq("restaurant_id", restaurantId)
+      .is("deleted_at", null)
+      .order("created_at"),
+    supabase.from("item_option_groups").select("group_id").eq("item_id", id).eq("restaurant_id", restaurantId),
   ]);
   if (!item) notFound();
-  return <ItemForm item={item} categories={categories ?? []} />;
+  return (
+    <ItemForm
+      item={{ ...item, group_ids: (links ?? []).map((l) => l.group_id) }}
+      categories={categories ?? []}
+      groups={groups ?? []}
+    />
+  );
 }

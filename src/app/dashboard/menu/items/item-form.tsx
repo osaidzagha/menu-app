@@ -16,6 +16,7 @@ export type ItemFormValues = {
   category_id?: string | null;
   is_available?: boolean;
   image_url?: string | null;
+  group_ids?: string[];
 };
 
 const input =
@@ -24,9 +25,11 @@ const input =
 export function ItemForm({
   item,
   categories,
+  groups,
 }: {
   item?: ItemFormValues;
   categories: { id: string; name: string }[];
+  groups: { id: string; name: string }[];
 }) {
   const [state, action, pending] = useActionState<ItemFormState, FormData>(saveItem, undefined);
   const [preview, setPreview] = useState<string | null>(item?.image_url ?? null);
@@ -109,6 +112,29 @@ export function ItemForm({
           </label>
         )}
       </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-medium">{strings.menu.options.attach}</legend>
+        {groups.length === 0 ? (
+          <span className="text-sm text-zinc-600 dark:text-zinc-400">{strings.menu.options.attachNone}</span>
+        ) : (
+          <>
+            <span className="text-xs text-zinc-600 dark:text-zinc-400">{strings.menu.options.attachHint}</span>
+            {groups.map((g) => (
+              <label key={g.id} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="group_ids"
+                  value={g.id}
+                  defaultChecked={item?.group_ids?.includes(g.id)}
+                  className="h-4 w-4"
+                />
+                {g.name}
+              </label>
+            ))}
+          </>
+        )}
+      </fieldset>
 
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" name="is_available" defaultChecked={item?.is_available ?? true} className="h-4 w-4" />

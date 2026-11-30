@@ -8,6 +8,9 @@ export default function MenuLayout({ children }: LayoutProps<"/dashboard/menu">)
         <Link href="/dashboard/menu/items" className="py-3 font-medium">
           {strings.menu.tabs.items}
         </Link>
+        <Link href="/dashboard/menu/options" className="py-3 font-medium">
+          {strings.menu.tabs.options}
+        </Link>
         <Link href="/dashboard/menu/categories" className="py-3 font-medium">
           {strings.menu.tabs.categories}
         </Link>

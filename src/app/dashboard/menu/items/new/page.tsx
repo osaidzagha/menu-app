@@ -24,5 +24,11 @@ async function Form() {
     .eq("restaurant_id", session.restaurant!.id)
     .is("deleted_at", null)
     .order("sort_order");
-  return <ItemForm categories={categories ?? []} />;
+  const { data: groups } = await supabase
+    .from("option_groups")
+    .select("id, name")
+    .eq("restaurant_id", session.restaurant!.id)
+    .is("deleted_at", null)
+    .order("created_at");
+  return <ItemForm categories={categories ?? []} groups={groups ?? []} />;
 }

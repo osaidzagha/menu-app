@@ -90,6 +90,7 @@ export async function saveItem(_prev: ItemFormState, formData: FormData): Promis
     ...(imageUrl !== undefined ? { image_url: imageUrl } : {}),
   };
 
+  let itemId = id;
   if (id) {
     const { error } = await supabase
       .from("items")
@@ -106,10 +107,28 @@ export async function saveItem(_prev: ItemFormState, formData: FormData): Promis
       .order("sort_order", { ascending: false })
       .limit(1)
       .maybeSingle();
-    const { error } = await supabase
+    const { data: created, error } = await supabase
       .from("items")
-      .insert({ ...values, restaurant_id: restaurantId, sort_order: (last?.sort_order ?? -1) + 1 });
-    if (error) return { error: t.errors.generic };
+      .insert({ ...values, restaurant_id: restaurantId, sort_order: (last?.sort_order ?? -1) + 1 })
+      .select("id")
+      .single();
+    if (error || !created) return { error: t.errors.generic };
+    itemId = created.id;
+  }
+
+  // Sync attached option groups (composite FKs reject groups from other restaurants).
+  const groupIds = [...new Set(formData.getAll("group_ids").map(String))];
+  await supabase.from("item_option_groups").delete().eq("item_id", itemId).eq("restaurant_id", restaurantId);
+  if (groupIds.length) {
+    const { error: linkErr } = await supabase.from("item_option_groups").insert(
+      groupIds.map((group_id, sort_order) => ({
+        item_id: itemId,
+        group_id,
+        restaurant_id: restaurantId,
+        sort_order,
+      })),
+    );
+    if (linkErr) return { error: t.errors.generic };
   }
 
   // Replaced or removed photo: delete the old file (best effort).
