@@ -50,7 +50,7 @@ export function CartView({
         lines: cart.map((l) => ({ itemId: l.itemId, qty: l.qty, choiceIds: l.choiceIds, note: l.note })),
       });
       if (res.ok) {
-        saveActiveOrder(token, { id: res.orderId, secret: res.secret, number: res.number, at: Date.now() });
+        saveActiveOrder(token, { id: res.orderId, secret: res.secret, number: res.number });
         writeCart(token, []);
         router.push(`/o/${res.orderId}?s=${res.secret}`);
         return;

@@ -71,9 +71,9 @@ export function addLine(token: string, line: Omit<CartLine, "id">) {
 
 // Remember the last order placed at this table so a re-scan can offer a link to it.
 export type ActiveOrder = { id: string; secret: string; number: number; at: number };
-export function saveActiveOrder(token: string, order: ActiveOrder) {
+export function saveActiveOrder(token: string, order: Omit<ActiveOrder, "at">) {
   try {
-    localStorage.setItem(`active:${token}`, JSON.stringify(order));
+    localStorage.setItem(`active:${token}`, JSON.stringify({ ...order, at: Date.now() }));
   } catch {}
 }
 export function readActiveOrder(token: string): ActiveOrder | null {
