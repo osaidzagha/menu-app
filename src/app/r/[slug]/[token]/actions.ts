@@ -86,7 +86,8 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
       item_name: l.itemName,
       unit_price: (l.unit / 1000).toFixed(3),
       quantity: l.qty,
-      selected_options: l.options,
+      // Stored in JOD like every other money column.
+      selected_options: l.options.map((o) => ({ ...o, price_delta: o.price_delta / 1000 })),
       note: l.note,
     })),
   });
