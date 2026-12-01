@@ -21,7 +21,7 @@ export function ImportForm() {
           {t.done(state.done.items, state.done.categories)}
         </p>
         <Link
-          href="/dashboard/menu/items"
+          href="/dashboard/menu"
           className="rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
         >
           {t.viewItems}

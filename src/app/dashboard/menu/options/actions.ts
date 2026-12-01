@@ -85,7 +85,7 @@ export async function deleteGroup(formData: FormData) {
     .eq("id", id)
     .eq("restaurant_id", restaurantId);
   revalidatePath(PATH);
-  revalidatePath("/dashboard/menu/items");
+  revalidatePath("/dashboard/menu");
   redirect(PATH);
 }
 

@@ -21,7 +21,7 @@ export async function setItemAvailability(id: string, available: boolean): Promi
     .eq("restaurant_id", restaurantId)
     .select("id");
   if (error || !data?.length) return false;
-  revalidatePath("/dashboard/menu/items");
+  revalidatePath("/dashboard/menu");
   return true;
 }
 

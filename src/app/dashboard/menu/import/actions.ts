@@ -72,7 +72,7 @@ export async function importMenu(_prev: ImportState, formData: FormData): Promis
   const { error } = await supabase.from("items").insert(rows);
   if (error) return { error: t.errors.generic };
 
-  revalidatePath("/dashboard/menu/items");
+  revalidatePath("/dashboard/menu");
   revalidatePath("/dashboard/menu/categories");
   return { done: { items: rows.length, categories: createdCategories } };
 }
