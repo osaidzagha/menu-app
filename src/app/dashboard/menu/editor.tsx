@@ -12,7 +12,6 @@ import {
   renameCategory,
   reorderCategories,
   reorderItems,
-  setCategoryVisible,
   setItemAvailability,
   setItemPhoto,
   updateItem,
@@ -130,9 +129,6 @@ export function MenuEditor({
               {t.preview}
             </Link>
           )}
-          <Link href="/dashboard/menu/import" className={`${secondary} flex items-center`}>
-            {t.import}
-          </Link>
         </div>
       </div>
 
@@ -189,10 +185,6 @@ export function MenuEditor({
                 const ok = await run(() => renameCategory(c.id, name));
                 if (ok) setCats((all) => all.map((x) => (x.id === c.id ? { ...x, name: name.trim() } : x)));
                 return !!ok;
-              }}
-              onToggle={async () => {
-                const ok = await run(() => setCategoryVisible(c.id, !c.active));
-                if (ok) setCats((all) => all.map((x) => (x.id === c.id ? { ...x, active: !c.active } : x)));
               }}
               onMove={(d) => moveCat(index, d)}
               onDelete={async () => {
@@ -303,7 +295,6 @@ function CategoryHeader({
   first,
   last,
   onRename,
-  onToggle,
   onMove,
   onDelete,
 }: {
@@ -312,7 +303,6 @@ function CategoryHeader({
   first: boolean;
   last: boolean;
   onRename: (name: string) => Promise<boolean>;
-  onToggle: () => void;
   onMove: (d: -1 | 1) => void;
   onDelete: () => void;
 }) {
@@ -355,9 +345,6 @@ function CategoryHeader({
           {cat.name}
         </button>
       )}
-      {!cat.active && (
-        <span className="ml-1 rounded-full bg-zinc-200 px-2 py-0.5 text-xs dark:bg-zinc-700">{t.hidden}</span>
-      )}
       <span className="ml-2 text-sm text-zinc-500">{count}</span>
       <div className="ml-auto flex items-center">
         <button type="button" className={iconBtn} aria-label={t.moveUp} disabled={first} onClick={() => onMove(-1)}>
@@ -365,9 +352,6 @@ function CategoryHeader({
         </button>
         <button type="button" className={iconBtn} aria-label={t.moveDown} disabled={last} onClick={() => onMove(1)}>
           ▼
-        </button>
-        <button type="button" className={iconBtn} aria-label={cat.active ? t.hideCategory : t.showCategory} onClick={onToggle}>
-          {cat.active ? "👁" : "🚫"}
         </button>
         <button type="button" className={iconBtn} aria-label={t.deleteCategory} onClick={onDelete}>
           ✕

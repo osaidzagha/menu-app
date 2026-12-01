@@ -29,15 +29,14 @@ async function Header() {
         <DashboardNav
           items={[
             { href: "/dashboard/orders", label: strings.nav.orders },
-            { href: "/dashboard/availability", label: strings.nav.availability },
+            // Owners switch dishes on and off in Menu; staff use this page.
             ...(session.role === "owner"
               ? [
                   { href: "/dashboard/menu", label: strings.nav.menu },
                   { href: "/dashboard/tables", label: strings.nav.tables },
                   { href: "/dashboard/branding", label: strings.nav.branding },
-                  { href: "/dashboard/insights", label: strings.nav.insights },
                 ]
-              : []),
+              : [{ href: "/dashboard/availability", label: strings.nav.availability }]),
           ]}
         />
       </div>

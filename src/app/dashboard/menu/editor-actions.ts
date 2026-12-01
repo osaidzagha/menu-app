@@ -60,18 +60,6 @@ export async function renameCategory(id: string, name: string): Promise<Result> 
   return { ok: true };
 }
 
-export async function setCategoryVisible(id: string, active: boolean): Promise<Result> {
-  const { restaurantId, supabase } = await ctx();
-  const { error } = await supabase
-    .from("categories")
-    .update({ is_active: active })
-    .eq("id", id)
-    .eq("restaurant_id", restaurantId);
-  if (error) return fail(GENERIC);
-  refresh();
-  return { ok: true };
-}
-
 /** Writes the whole order at once, so ties and gaps cannot happen. */
 export async function reorderCategories(ids: string[]): Promise<Result> {
   const { restaurantId, supabase } = await ctx();

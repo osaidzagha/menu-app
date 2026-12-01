@@ -19,7 +19,7 @@ export async function SetupChecklist({ restaurantId, slug }: { restaurantId: str
   if (hasMenu && hasTable && hasBrand) return null;
 
   const steps = [
-    { ...t.menu, done: hasMenu, href: "/dashboard/menu/import" },
+    { ...t.menu, done: hasMenu, href: "/dashboard/menu" },
     { ...t.branding, done: hasBrand, href: "/dashboard/branding" },
     { ...t.tables, done: hasTable, href: "/dashboard/tables" },
   ];
