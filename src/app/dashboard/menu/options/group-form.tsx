@@ -24,6 +24,7 @@ export function GroupForm({ group }: { group?: GroupValues }) {
   const [state, action, pending] = useActionState<GroupFormState, FormData>(saveGroup, undefined);
   const [type, setType] = useState<GroupType>(group?.type ?? "choose");
   const [required, setRequired] = useState(group?.required ?? true);
+  const keep = !!group?.id && type === group.type && required === group.required;
 
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -34,56 +35,52 @@ export function GroupForm({ group }: { group?: GroupValues }) {
         <input name="name" required maxLength={80} placeholder={t.namePlaceholder} defaultValue={group?.name ?? ""} className={input} />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        {t.type}
-        <select
-          name="type"
-          value={type}
-          onChange={(e) => {
-            const next = e.target.value as GroupType;
-            setType(next);
-            setRequired(next === "choose");
-          }}
-          className={input}
-        >
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">{t.type}</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
           {(["choose", "extras", "removals"] as const).map((k) => (
-            <option key={k} value={k}>
-              {t.types[k]}
-            </option>
+            <label
+              key={k}
+              className={`flex cursor-pointer flex-col gap-1 rounded-xl border p-4 ${
+                type === k
+                  ? "border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950"
+                  : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900"
+              }`}
+            >
+              <input
+                type="radio"
+                name="type"
+                value={k}
+                checked={type === k}
+                onChange={() => {
+                  setType(k);
+                  setRequired(k === "choose");
+                }}
+                className="sr-only"
+              />
+              <span className="font-semibold">{t.types[k]}</span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">{t.typeHelp[k]}</span>
+            </label>
           ))}
-        </select>
-        <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t.typeHelp[type]}</span>
-      </label>
+        </div>
+      </fieldset>
 
-      <label className="flex items-center gap-2 text-sm font-medium">
-        <input
-          type="checkbox"
-          name="required"
-          checked={required}
-          onChange={(e) => setRequired(e.target.checked)}
-          className="h-4 w-4"
-        />
-        {t.required}
-      </label>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t.min}
+      {type === "choose" && (
+        <label className="flex items-center gap-3 text-sm font-medium">
           <input
-            name="min_select"
-            type="number"
-            min={required ? 1 : 0}
-            max={50}
-            defaultValue={group?.min_select ?? (type === "choose" ? 1 : 0)}
-            disabled={!required}
-            className={input + " disabled:opacity-50"}
+            type="checkbox"
+            name="required"
+            checked={required}
+            onChange={(e) => setRequired(e.target.checked)}
+            className="h-5 w-5 accent-emerald-600"
           />
+          {t.required}
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t.max}
-          <input name="max_select" type="number" min={1} max={50} defaultValue={group?.max_select ?? 1} className={input} />
-        </label>
-      </div>
+      )}
+
+      {/* Rules are set from the kind of choice; existing custom limits are kept. */}
+      <input type="hidden" name="min_select" value={keep ? group!.min_select : type === "choose" && required ? 1 : 0} />
+      <input type="hidden" name="max_select" value={keep ? group!.max_select : type === "choose" ? 1 : 10} />
 
       {state?.error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
