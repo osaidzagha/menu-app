@@ -128,6 +128,7 @@ export const strings = {
     empty: "No tables yet. Add some above.",
     localWarning: "You are on a test address. Open this page on your live website address before printing, or the QR codes will not work for customers.",
     downloadAll: "Download all cards (PDF)",
+    more: "More options",
     preparing: "Preparing...",
     png: "PNG",
     pdf: "PDF",
