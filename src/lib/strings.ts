@@ -308,6 +308,8 @@ export const strings = {
     viewCart: "Review order",
     cartCount: (n: number) => (n === 1 ? "1 item" : `${n} items`),
     add: "Add to order",
+    addItem: (name: string) => `Add ${name} to order`,
+    customise: (name: string) => `Choose options for ${name}`,
     addFor: (price: string) => `Add to order · ${price}`,
     quantity: "Quantity",
     note: "Note for the kitchen (optional)",

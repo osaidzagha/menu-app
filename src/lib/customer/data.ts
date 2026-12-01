@@ -39,20 +39,20 @@ export type CustomerContext =
 export async function getCustomerContext(slug: string, token: string): Promise<CustomerContext> {
   if (!/^[a-z0-9-]{1,80}$/.test(slug) || !/^[A-Za-z0-9_-]{16,128}$/.test(token)) return { state: "invalid" };
   const admin = createAdminClient();
-  const { data: restaurant } = await admin
-    .from("restaurants")
-    .select("id, name, logo_url, cover_url, brand_color, font_key, is_active, ordering_paused")
-    .eq("slug", slug)
-    .maybeSingle();
-  if (!restaurant) return { state: "invalid" };
-  const { data: table } = await admin
+  // One round trip: the table, joined to its restaurant by slug.
+  const { data: row } = await admin
     .from("tables")
-    .select("id, label, is_active")
-    .eq("restaurant_id", restaurant.id)
+    .select(
+      "id, label, is_active, restaurants!inner(id, name, logo_url, cover_url, brand_color, font_key, is_active, ordering_paused)",
+    )
     .eq("token", token)
+    .eq("restaurants.slug", slug)
     .is("deleted_at", null)
     .maybeSingle();
-  if (!table) return { state: "invalid" };
+  if (!row) return { state: "invalid" };
+  const restaurant = Array.isArray(row.restaurants) ? row.restaurants[0] : row.restaurants;
+  if (!restaurant) return { state: "invalid" };
+  const table = row;
   if (!restaurant.is_active || !table.is_active) return { state: "unavailable" };
   return {
     state: "ok",

@@ -76,7 +76,7 @@ export function ItemSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/50" onClick={onClose}>
+    <div className="fade-in fixed inset-0 z-30 flex items-end justify-center bg-black/50" onClick={onClose}>
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -84,7 +84,7 @@ export function ItemSheet({
         aria-modal="true"
         aria-label={item.name}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] outline-none w-full max-w-2xl flex-col rounded-t-2xl bg-white dark:bg-zinc-950"
+        className="sheet-in flex max-h-[92dvh] outline-none w-full max-w-2xl flex-col rounded-t-2xl bg-white dark:bg-zinc-950"
       >
         <div className="flex-1 overflow-y-auto p-4">
           {item.imageUrl && (
@@ -92,7 +92,7 @@ export function ItemSheet({
             <img src={item.imageUrl} alt="" className="mb-3 h-48 w-full rounded-xl object-cover" />
           )}
           <div className="flex items-start justify-between gap-3">
-            <h2 className="text-xl font-semibold">{item.name}</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">{item.name}</h2>
             <button type="button" onClick={onClose} className="shrink-0 rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700">
               {t.close}
             </button>

@@ -48,8 +48,8 @@ export function ServiceButtons({ slug, token }: { slug: string; token: string })
         type="button"
         disabled={busy || on}
         onClick={() => void press(type)}
-        className={`h-11 flex-1 rounded-lg border px-3 text-sm font-medium ${
-          on ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-zinc-300 dark:border-zinc-700"
+        className={`h-11 flex-1 rounded-full border px-4 text-sm font-medium ${
+          on ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-zinc-300 text-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
         }`}
       >
         {on ? done : label}
@@ -58,7 +58,7 @@ export function ServiceButtons({ slug, token }: { slug: string; token: string })
   };
 
   return (
-    <div className="flex flex-col gap-2 px-4 pt-3">
+    <div className="flex flex-col gap-2 px-5">
       <div className="flex gap-2">
         {button("waiter", t.callWaiter, t.waiterComing)}
         {button("bill", t.requestBill, t.billComing)}
