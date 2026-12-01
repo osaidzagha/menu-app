@@ -41,3 +41,8 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 :focus-visible { outline: 2px solid var(--brand, #111); outline-offset: 2px; }
+
+/* Customer pages: use a lighter brand shade on the dark theme so it stays visible. */
+@media (prefers-color-scheme: dark) {
+  .adapt { --brand: var(--brand-d); --on-brand: var(--on-brand-d); }
+}

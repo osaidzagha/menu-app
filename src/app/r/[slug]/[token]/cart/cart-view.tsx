@@ -79,7 +79,7 @@ export function CartView({
   }
 
   return (
-    <div style={themeStyle(theme)} className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 p-4 pb-32">
+    <div style={themeStyle(theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 p-4 pb-32">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">{t.cartTitle}</h1>
         <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">{t.table(table)}</span>

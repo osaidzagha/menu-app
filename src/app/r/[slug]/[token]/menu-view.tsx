@@ -91,7 +91,7 @@ export function MenuView({
   const current_ = current ?? sections[0]?.id;
 
   return (
-    <div style={themeStyle(theme)} className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col pb-28">
+    <div style={themeStyle(theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-2xl flex-col pb-28">
       <header>
         {restaurant.coverUrl ? (
           <div className="relative h-44 overflow-hidden">

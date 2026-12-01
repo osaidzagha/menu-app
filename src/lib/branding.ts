@@ -57,8 +57,27 @@ export function makeTheme(brand: string, fontKey: string): Theme {
   return { brand: color, onBrand: onColor(color), fontKey: isFontKey(fontKey) ? fontKey : "inter" };
 }
 
+/** Lightens a color until it stands out (3:1) against the dark page background. */
+export function darkVariant(hex: string): string {
+  const bg = "#0a0a0a";
+  if (contrast(hex, bg) >= 3) return hex;
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  for (let i = 0; i < 40; i++) {
+    r = Math.round(r + (255 - r) * 0.1);
+    g = Math.round(g + (255 - g) * 0.1);
+    b = Math.round(b + (255 - b) * 0.1);
+    const c = "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+    if (contrast(c, bg) >= 3) return c;
+  }
+  return "#ffffff";
+}
+
 export function themeStyle(theme: Theme): React.CSSProperties {
+  const dark = darkVariant(theme.brand);
   return {
+    ["--brand-d" as string]: dark,
+    ["--on-brand-d" as string]: onColor(dark),
     ["--brand" as string]: theme.brand,
     ["--on-brand" as string]: theme.onBrand,
     fontFamily: FONTS[theme.fontKey].family,

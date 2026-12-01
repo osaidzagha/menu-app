@@ -56,7 +56,7 @@ export function StatusView({
   const index = STEPS.indexOf(data.status as (typeof STEPS)[number]);
 
   return (
-    <main style={themeStyle(data.theme)} className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-6 p-6 text-center">
+    <main style={themeStyle(data.theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-6 p-6 text-center">
       <div className="mt-6 flex flex-col gap-1">
         <h1 className="text-5xl font-bold">#{data.number}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">{t.table(data.table)}</p>
