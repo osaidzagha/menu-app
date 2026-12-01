@@ -79,10 +79,10 @@ export function CartView({
   }
 
   return (
-    <div style={themeStyle(theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 p-4 pb-32">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t.cartTitle}</h1>
-        <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium dark:bg-zinc-800">{t.table(table)}</span>
+    <div style={themeStyle(theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 px-5 pt-8 pb-44">
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight">{t.cartTitle}</h1>
+        <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{t.table(table)}</p>
       </header>
 
       {paused && (
@@ -99,12 +99,12 @@ export function CartView({
       {cart.length === 0 ? (
         <p className="text-zinc-600 dark:text-zinc-400">{t.cartEmpty}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+        <ul className="flex flex-col divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
           {cart.map((l) => (
-            <li key={l.id} className="flex flex-col gap-2 p-3">
+            <li key={l.id} className="flex flex-col gap-3 py-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-medium">{l.name}</div>
+                  <div className="text-[17px] font-medium">{l.name}</div>
                   {l.options.length > 0 && (
                     <div className="text-sm text-zinc-600 dark:text-zinc-400">
                       {l.options.map((o, i) => (
@@ -117,13 +117,13 @@ export function CartView({
                   )}
                   {l.note && <div className="text-sm text-zinc-600 dark:text-zinc-400">“{l.note}”</div>}
                 </div>
-                <span className="shrink-0 font-medium">{formatFils(l.unit * l.qty)}</span>
+                <span className="tnum shrink-0 font-medium">{formatFils(l.unit * l.qty)}</span>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" aria-label={t.decrease} disabled={pending} onClick={() => change(l.id, l.qty - 1)} className="h-10 w-10 rounded-lg border border-zinc-300 dark:border-zinc-700">−</button>
-                <span className="w-6 text-center">{l.qty}</span>
-                <button type="button" aria-label={t.increase} disabled={pending || l.qty >= 20} onClick={() => change(l.id, l.qty + 1)} className="h-10 w-10 rounded-lg border border-zinc-300 disabled:opacity-40 dark:border-zinc-700">+</button>
-                <button type="button" disabled={pending} onClick={() => change(l.id, 0)} className="ml-auto rounded-md px-3 py-2 text-sm underline">
+                <button type="button" aria-label={t.decrease} disabled={pending} onClick={() => change(l.id, l.qty - 1)} className="h-11 w-11 rounded-full border border-zinc-300 dark:border-zinc-700">−</button>
+                <span className="tnum w-6 text-center font-medium">{l.qty}</span>
+                <button type="button" aria-label={t.increase} disabled={pending || l.qty >= 20} onClick={() => change(l.id, l.qty + 1)} className="h-11 w-11 rounded-full border border-zinc-300 disabled:opacity-40 dark:border-zinc-700">+</button>
+                <button type="button" disabled={pending} onClick={() => change(l.id, 0)} className="ml-auto rounded-md px-3 py-3 text-sm text-zinc-600 underline dark:text-zinc-400">
                   {t.remove}
                 </button>
               </div>
@@ -149,18 +149,18 @@ export function CartView({
       </Link>
 
       {cart.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 border-t border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="fixed inset-x-0 bottom-0 border-t border-zinc-200 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="mx-auto flex max-w-2xl flex-col gap-2">
-            <div className="flex items-center justify-between font-semibold">
+            <div className="flex items-baseline justify-between text-lg font-semibold">
               <span>{t.total}</span>
-              <span>{formatFils(total)}</span>
+              <span className="tnum">{formatFils(total)}</span>
             </div>
             <p className="text-xs text-zinc-600 dark:text-zinc-400">{t.paymentAtVenue}</p>
             <button
               type="button"
               onClick={submit}
               disabled={pending || paused}
-              className="h-12 rounded-xl bg-[var(--brand)] font-medium text-[var(--on-brand)] disabled:opacity-60"
+              className="h-14 rounded-2xl bg-[var(--brand)] font-medium text-[var(--on-brand)] disabled:opacity-60"
             >
               {pending ? t.placing : t.place}
             </button>

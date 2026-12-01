@@ -58,7 +58,7 @@ export function StatusView({
   return (
     <main style={themeStyle(data.theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-6 p-6 text-center">
       <div className="mt-6 flex flex-col gap-1">
-        <h1 className="text-5xl font-bold">#{data.number}</h1>
+        <h1 className="text-6xl font-semibold tracking-tight">#{data.number}</h1>
         <p className="text-zinc-600 dark:text-zinc-400">{t.table(data.table)}</p>
       </div>
 
@@ -73,25 +73,38 @@ export function StatusView({
           {t.cancelled}
         </p>
       ) : (
-        <ol className="flex w-full flex-col gap-2 text-left" aria-live="polite">
-          {STEPS.map((step, i) => (
-            <li
-              key={step}
-              aria-current={i === index ? "step" : undefined}
-              className={`flex items-center gap-3 rounded-xl border p-4 ${
-                i === index
-                  ? "border-[var(--brand)] bg-zinc-100 font-semibold ring-1 ring-[var(--brand)] dark:bg-zinc-800"
-                  : i < index
-                    ? "border-zinc-200 text-zinc-500 dark:border-zinc-800"
-                    : "border-zinc-200 text-zinc-400 dark:border-zinc-800"
-              }`}
-            >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border text-xs">
-                {i < index ? "✓" : i + 1}
-              </span>
-              {t.steps[step]}
-            </li>
-          ))}
+        <ol className="flex w-full flex-col text-left" aria-live="polite">
+          {STEPS.map((step, i) => {
+            const done = i < index;
+            const now = i === index;
+            return (
+              <li key={step} aria-current={now ? "step" : undefined} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs ${
+                      done
+                        ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                        : now
+                          ? "border-[var(--brand)] text-[var(--brand)]"
+                          : "border-zinc-300 text-transparent dark:border-zinc-700"
+                    }`}
+                  >
+                    {done ? "✓" : <span className={now ? "pulse-dot h-2.5 w-2.5 rounded-full bg-[var(--brand)]" : ""} />}
+                  </span>
+                  {i < STEPS.length - 1 && (
+                    <span className={`w-0.5 flex-1 ${done ? "bg-[var(--brand)]" : "bg-zinc-200 dark:bg-zinc-800"}`} />
+                  )}
+                </div>
+                <span
+                  className={`pb-8 text-lg ${
+                    now ? "font-semibold" : done ? "text-zinc-600 dark:text-zinc-400" : "text-zinc-400 dark:text-zinc-600"
+                  }`}
+                >
+                  {t.steps[step]}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       )}
 
@@ -100,7 +113,7 @@ export function StatusView({
       </p>
       <Link
         href={data.orderMoreUrl}
-        className="rounded-xl bg-[var(--brand)] px-6 py-3 font-medium text-[var(--on-brand)]"
+        className="rounded-2xl bg-[var(--brand)] px-8 py-4 font-medium text-[var(--on-brand)]"
       >
         {t.orderMore}
       </Link>

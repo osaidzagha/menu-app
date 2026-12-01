@@ -44,6 +44,9 @@ async function Header() {
               <Link href="/dashboard/branding" className="font-medium">
                 {strings.nav.branding}
               </Link>
+              <Link href="/dashboard/insights" className="font-medium">
+                {strings.nav.insights}
+              </Link>
             </>
           )}
         </nav>
