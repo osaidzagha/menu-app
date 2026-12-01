@@ -20,56 +20,75 @@ function FilePicker({
   name,
   label,
   current,
+  preview,
   removeLabel,
   maxSide,
+  round,
   onPreview,
 }: {
   name: "logo" | "cover";
   label: string;
   current: string | null;
+  preview: string | null;
   removeLabel: string;
   maxSide: number;
+  round?: boolean;
   onPreview: (url: string | null) => void;
 }) {
   const [removed, setRemoved] = useState(false);
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium">{label}</span>
-      <input
-        name={name}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="text-sm"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            const small = await compressImage(file, maxSide);
-            const dt = new DataTransfer();
-            dt.items.add(small);
-            e.target.files = dt.files;
-            onPreview(URL.createObjectURL(small));
-            setRemoved(false);
-          } catch {}
-        }}
-      />
-      {current && (
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name={`remove_${name}`}
-            checked={removed}
-            onChange={(e) => {
-              setRemoved(e.target.checked);
-              onPreview(e.target.checked ? null : current);
+    <div className="flex items-center gap-4">
+      <label
+        className={`relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden border-2 border-dashed border-zinc-300 bg-white text-center text-xs text-zinc-500 hover:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 ${
+          round ? "h-24 w-24 rounded-full" : "h-24 w-40 rounded-xl"
+        }`}
+      >
+        <input
+          name={name}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              const small = await compressImage(file, maxSide);
+              const dt = new DataTransfer();
+              dt.items.add(small);
+              e.target.files = dt.files;
+              onPreview(URL.createObjectURL(small));
+              setRemoved(false);
+            } catch {}
+          }}
+        />
+        {preview ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={preview} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <span>{t.upload}</span>
+        )}
+      </label>
+      <div className="flex flex-col gap-1">
+        <span className="font-medium">{label}</span>
+        {current && !removed && (
+          <button
+            type="button"
+            className="self-start text-sm text-zinc-600 underline dark:text-zinc-400"
+            onClick={() => {
+              setRemoved(true);
+              onPreview(null);
             }}
-          />
-          {removeLabel}
-        </label>
-      )}
+          >
+            {removeLabel}
+          </button>
+        )}
+        {removed && <input type="hidden" name={`remove_${name}`} value="on" />}
+      </div>
     </div>
   );
 }
+
+const PRESETS = ["#1f3d2f", "#7a1f2b", "#1d3557", "#b5651d", "#2d2a26", "#0f766e", "#5a6b2d", "#5b2a4e"];
 
 export function BrandingForm({ values }: { values: BrandingValues }) {
   const [state, action, pending] = useActionState<BrandingState, FormData>(saveBranding, undefined);
@@ -85,39 +104,46 @@ export function BrandingForm({ values }: { values: BrandingValues }) {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <form action={action} className="flex flex-col gap-5">
-        <FilePicker name="logo" label={t.logo} current={values.logoUrl} removeLabel={t.removeLogo} maxSide={600} onPreview={setLogo} />
-        <FilePicker name="cover" label={t.cover} current={values.coverUrl} removeLabel={t.removeCover} maxSide={1600} onPreview={setCover} />
+        <FilePicker name="logo" label={t.logo} current={values.logoUrl} preview={logo} removeLabel={t.removeLogo} maxSide={600} round onPreview={setLogo} />
+        <FilePicker name="cover" label={t.cover} current={values.coverUrl} preview={cover} removeLabel={t.removeCover} maxSide={1600} onPreview={setCover} />
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="brand_color" className="text-sm font-medium">{t.color}</label>
-          <div className="flex items-center gap-3">
-            <input
-              type="color"
-              aria-label={t.color}
-              value={isHexColor(color) ? color : "#111827"}
-              onChange={(e) => setColor(e.target.value)}
-              className="h-11 w-14 cursor-pointer rounded-lg border border-zinc-300 bg-transparent p-1 dark:border-zinc-700"
-            />
-            <input
-              id="brand_color"
-              name="brand_color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              maxLength={7}
-              className="h-11 w-32 rounded-lg border border-zinc-300 bg-transparent px-3 font-mono text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500"
-            />
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1 font-medium">{t.color}</legend>
+          <input type="hidden" name="brand_color" value={color} />
+          <div className="flex flex-wrap items-center gap-3">
+            {PRESETS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={c}
+                aria-pressed={color.toLowerCase() === c}
+                onClick={() => setColor(c)}
+                style={{ background: c }}
+                className={`h-11 w-11 rounded-full ring-offset-2 ring-offset-white dark:ring-offset-zinc-950 ${
+                  color.toLowerCase() === c ? "ring-2 ring-emerald-600" : ""
+                }`}
+              />
+            ))}
+            <label className="relative flex h-11 cursor-pointer items-center gap-2 rounded-full border border-zinc-300 px-4 text-sm dark:border-zinc-700">
+              {t.custom}
+              <input
+                type="color"
+                value={isHexColor(color) ? color : "#111827"}
+                onChange={(e) => setColor(e.target.value)}
+                className="absolute inset-0 cursor-pointer opacity-0"
+              />
+            </label>
           </div>
-          <span className="text-xs text-zinc-600 dark:text-zinc-400">{t.colorHint}</span>
-        </div>
+        </fieldset>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">{t.font}</legend>
+          <legend className="mb-1 font-medium">{t.font}</legend>
           <div className="grid grid-cols-2 gap-2">
             {FONT_KEYS.map((k) => (
               <label
                 key={k}
-                className={`cursor-pointer rounded-lg border p-3 text-center ${
-                  font === k ? "border-zinc-900 dark:border-zinc-100" : "border-zinc-300 dark:border-zinc-700"
+                className={`cursor-pointer rounded-xl border p-3 text-center ${
+                  font === k ? "border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900"
                 }`}
                 style={{ fontFamily: FONTS[k].family }}
               >

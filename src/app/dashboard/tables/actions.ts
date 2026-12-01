@@ -53,18 +53,6 @@ export async function renameTable(_prev: TableFormState, formData: FormData): Pr
   revalidatePath(PATH);
 }
 
-export async function setTableActive(formData: FormData) {
-  const { restaurantId, supabase } = await ownerContext();
-  const id = String(formData.get("id") ?? "");
-  if (!id) return;
-  await supabase
-    .from("tables")
-    .update({ is_active: String(formData.get("active")) === "true" })
-    .eq("id", id)
-    .eq("restaurant_id", restaurantId);
-  revalidatePath(PATH);
-}
-
 /** The old token stops working immediately: the printed card must be replaced. */
 export async function regenerateToken(formData: FormData) {
   const { restaurantId, supabase } = await ownerContext();

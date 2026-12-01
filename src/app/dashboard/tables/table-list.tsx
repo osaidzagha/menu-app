@@ -2,9 +2,9 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
-import { downloadPdf, downloadPng, type CardInput } from "@/lib/qr-card";
+import { downloadPdf, type CardInput } from "@/lib/qr-card";
 import { strings } from "@/lib/strings";
-import { deleteTable, regenerateToken, renameTable, setTableActive, type TableFormState } from "./actions";
+import { deleteTable, regenerateToken, renameTable, type TableFormState } from "./actions";
 
 const t = strings.tables;
 const smallButton = "min-h-10 rounded-lg border border-zinc-300 px-3.5 py-2 text-sm disabled:opacity-40 dark:border-zinc-700";
@@ -104,28 +104,22 @@ export function TableList({ tables, branding }: { tables: TableRowData[]; brandi
           {tables.map((table) => (
             <li
               key={table.id}
-              className={`flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 ${table.is_active ? "" : "opacity-60"}`}
+              className={`flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 `}
             >
               <div className="flex items-start gap-4">
                 <QrThumb url={origin ? `${origin}/r/${branding.slug}/${table.token}` : ""} />
                 <div className="min-w-0 flex-1">
                   <RenameForm table={table} />
-                  {!table.is_active && (
-                    <span className="mt-2 inline-block rounded-full bg-zinc-200 px-2 py-0.5 text-xs dark:bg-zinc-800">{t.disabled}</span>
-                  )}
                 </div>
               </div>
               <div className="flex gap-2">
-                <button type="button" className={`${bigButton} flex-1`} disabled={!origin} onClick={() => void downloadPng(card(table))}>
-                  {t.png}
-                </button>
                 <button
                   type="button"
                   className={`${bigButton} flex-1`}
                   disabled={!origin}
                   onClick={() => void downloadPdf([card(table)], `table-${table.label}.pdf`)}
                 >
-                  {t.pdf}
+                  {t.download}
                 </button>
               </div>
               <details className="group">
@@ -133,11 +127,6 @@ export function TableList({ tables, branding }: { tables: TableRowData[]; brandi
                   <span className="underline">{t.more}</span>
                 </summary>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <form action={setTableActive}>
-                    <input type="hidden" name="id" value={table.id} />
-                    <input type="hidden" name="active" value={String(!table.is_active)} />
-                    <button type="submit" className={smallButton}>{table.is_active ? t.disable : t.enable}</button>
-                  </form>
                   <form action={regenerateToken}>
                     <input type="hidden" name="id" value={table.id} />
                     <ConfirmButton message={t.confirmRegenerate(table.label)} className={smallButton}>{t.regenerate}</ConfirmButton>

@@ -102,10 +102,6 @@ export function download(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-export async function downloadPng(input: CardInput) {
-  download(await canvasToBlob(await renderCard(input)), `table-${input.label.replace(/[^a-z0-9]+/gi, "-")}.png`);
-}
-
 export async function downloadPdf(inputs: CardInput[], filename: string) {
   const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({ unit: "mm", format: "a6", orientation: "portrait" });

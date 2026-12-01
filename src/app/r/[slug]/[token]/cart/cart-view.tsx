@@ -26,7 +26,6 @@ export function CartView({
 }) {
   const router = useRouter();
   const cart = useCart(token);
-  const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   // One key per attempt: a retry after a network drop returns the original order.
@@ -48,7 +47,7 @@ export function CartView({
         slug,
         token,
         key: keyRef.current,
-        note,
+        note: "",
         expectedTotal: total,
         lines: cart.map((l) => ({ itemId: l.itemId, qty: l.qty, choiceIds: l.choiceIds, note: l.note })),
       });
@@ -130,18 +129,6 @@ export function CartView({
             </li>
           ))}
         </ul>
-      )}
-
-      {cart.length > 0 && (
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t.orderNote}
-          <input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            maxLength={140}
-            className="h-11 rounded-lg border border-zinc-300 bg-transparent px-3 text-base font-normal outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100"
-          />
-        </label>
       )}
 
       <Link href={`/r/${slug}/${token}`} className="text-sm underline">
