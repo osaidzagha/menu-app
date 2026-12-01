@@ -18,12 +18,17 @@ export default function ItemsPage() {
           <h1 className="text-xl font-semibold">{t.title}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t.hint}</p>
         </div>
-        <Link
-          href="/dashboard/menu/items/new"
-          className="shrink-0 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-        >
-          {t.add}
-        </Link>
+        <div className="flex shrink-0 gap-2">
+          <Link href="/dashboard/menu/import" className="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-medium dark:border-zinc-700">
+            {strings.menu.import.open}
+          </Link>
+          <Link
+            href="/dashboard/menu/items/new"
+            className="rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+          >
+            {t.add}
+          </Link>
+        </div>
       </div>
       <Suspense fallback={<p>{strings.loading}</p>}>
         <ItemList />

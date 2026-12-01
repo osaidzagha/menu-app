@@ -92,6 +92,15 @@ export const strings = {
       generic: "Something went wrong. Nothing was created. Try again.",
     },
   },
+  setup: {
+    title: "Get your restaurant ready",
+    hint: "Three steps, about 15 minutes. This disappears when you are done.",
+    menu: { title: "Add your menu", body: "Paste it in one go, or add items one by one.", cta: "Add menu" },
+    branding: { title: "Add your logo and colors", body: "Your menu and QR cards use them.", cta: "Open branding" },
+    tables: { title: "Add tables and print QR cards", body: "One QR card per table.", cta: "Open tables" },
+    preview: "Preview your menu as a customer sees it",
+    done: "Done",
+  },
   insights: {
     title: "Insights",
     hint: "The last 7 days.",
@@ -238,6 +247,27 @@ export const strings = {
         choiceName: "Enter a choice name (up to 80 characters).",
         choicePrice: "Enter a valid price, like 0.5 or 1.000.",
         generic: "Something went wrong. Try again.",
+      },
+    },
+    import: {
+      title: "Import a menu",
+      hint: "Paste your whole menu and add everything at once. A line without a price is a category. Put each item on its own line: name, price, and an optional description, separated by |.",
+      example: "Starters\nBurrata | 9.5 | Fresh burrata, basil oil\nSoup of the day | 7\nMains\nGrilled ribeye | 26 | 300g Black Angus",
+      label: "Your menu",
+      placeholder: "Paste here",
+      preview: (n: number) => `Ready to add ${n} item${n === 1 ? "" : "s"}`,
+      noCategory: "No category",
+      skipped: (n: number) => `${n} line${n === 1 ? "" : "s"} skipped (no valid price)`,
+      importButton: (n: number) => (n ? `Add ${n} item${n === 1 ? "" : "s"}` : "Add items"),
+      importing: "Adding...",
+      done: (items: number, cats: number) =>
+        `Added ${items} item${items === 1 ? "" : "s"}${cats ? ` and ${cats} new categor${cats === 1 ? "y" : "ies"}` : ""}.`,
+      viewItems: "View items",
+      open: "Import a menu",
+      errors: {
+        empty: "No items found. Check that each item line has a price.",
+        tooMany: (max: number) => `Too many items at once. The limit is ${max}.`,
+        generic: "Something went wrong. Nothing was added. Try again.",
       },
     },
     items: {

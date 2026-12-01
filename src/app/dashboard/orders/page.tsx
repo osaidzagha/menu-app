@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { strings } from "@/lib/strings";
 import { OrdersBoard } from "./board";
+import { SetupChecklist } from "./setup-checklist";
 import { BOARD_ORDER_SELECT, BOARD_REQUEST_SELECT, type BoardOrder, type BoardRequest } from "./types";
 
 export default function OrdersPage() {
@@ -25,10 +26,13 @@ async function Board() {
     supabase.from("restaurants").select("ordering_paused").eq("id", restaurantId).single(),
   ]);
   return (
-    <OrdersBoard
-      initialOrders={(orders.data ?? []) as unknown as BoardOrder[]}
-      initialRequests={(requests.data ?? []) as unknown as BoardRequest[]}
-      initialPaused={restaurant.data?.ordering_paused ?? false}
-    />
+    <>
+      {session.role === "owner" && <SetupChecklist restaurantId={restaurantId} slug={session.restaurant!.slug} />}
+      <OrdersBoard
+        initialOrders={(orders.data ?? []) as unknown as BoardOrder[]}
+        initialRequests={(requests.data ?? []) as unknown as BoardRequest[]}
+        initialPaused={restaurant.data?.ordering_paused ?? false}
+      />
+    </>
   );
 }
