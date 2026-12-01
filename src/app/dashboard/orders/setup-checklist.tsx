@@ -47,7 +47,7 @@ export async function SetupChecklist({ restaurantId, slug }: { restaurantId: str
             {s.done ? (
               <span className="text-sm text-zinc-500">{t.done}</span>
             ) : (
-              <Link href={s.href} className="shrink-0 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
+              <Link href={s.href} className="shrink-0 rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-sm font-medium text-white dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400">
                 {s.cta}
               </Link>
             )}

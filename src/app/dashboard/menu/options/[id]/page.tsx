@@ -12,7 +12,7 @@ const t = strings.menu.options;
 const smallButton =
   "rounded-md border border-zinc-300 px-3 py-1.5 text-sm disabled:opacity-40 dark:border-zinc-700";
 const input =
-  "h-10 min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100";
+  "h-10 min-w-0 rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500";
 
 export default function EditGroupPage({ params }: PageProps<"/dashboard/menu/options/[id]">) {
   return (

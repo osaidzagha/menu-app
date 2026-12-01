@@ -1,8 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f6f4;
+  --foreground: #141a16;
+}
+
+@theme {
+  /* Sage-tinted neutrals: calmer than pure grey, still quiet. */
+  --color-zinc-50: #f6f8f6;
+  --color-zinc-100: #eef1ee;
+  --color-zinc-200: #e1e6e1;
+  --color-zinc-300: #cbd2cb;
+  --color-zinc-400: #9ba39c;
+  --color-zinc-500: #6e776f;
+  --color-zinc-600: #535b54;
+  --color-zinc-700: #3b423c;
+  --color-zinc-800: #262c27;
+  --color-zinc-900: #171c18;
+  --color-zinc-950: #0d110e;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
 @theme inline {
@@ -13,8 +31,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b0e0c;
+    --foreground: #ebf0ec;
   }
 }
 

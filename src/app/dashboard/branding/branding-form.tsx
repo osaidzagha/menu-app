@@ -104,7 +104,7 @@ export function BrandingForm({ values }: { values: BrandingValues }) {
               value={color}
               onChange={(e) => setColor(e.target.value)}
               maxLength={7}
-              className="h-11 w-32 rounded-lg border border-zinc-300 bg-transparent px-3 font-mono text-base outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100"
+              className="h-11 w-32 rounded-lg border border-zinc-300 bg-transparent px-3 font-mono text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500"
             />
           </div>
           <span className="text-xs text-zinc-600 dark:text-zinc-400">{t.colorHint}</span>
@@ -135,7 +135,7 @@ export function BrandingForm({ values }: { values: BrandingValues }) {
         <button
           type="submit"
           disabled={pending}
-          className="h-11 self-start rounded-lg bg-zinc-900 px-6 font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+          className="h-11 self-start rounded-lg bg-emerald-700 hover:bg-emerald-800 px-6 font-medium text-white disabled:opacity-60 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
         >
           {pending ? t.saving : t.save}
         </button>

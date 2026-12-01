@@ -10,7 +10,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
       <button
         type="button"
         onClick={reset}
-        className="min-h-11 rounded-lg bg-zinc-900 px-5 text-white dark:bg-zinc-100 dark:text-zinc-900"
+        className="min-h-11 rounded-lg bg-emerald-700 hover:bg-emerald-800 px-5 text-white dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
       >
         {strings.tryAgain}
       </button>

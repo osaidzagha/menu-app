@@ -115,7 +115,7 @@ export function AvailabilityBoard({ items, choices }: { items: Row[]; choices: R
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t.search}
         aria-label={t.search}
-        className="h-11 w-full rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100"
+        className="h-11 w-full rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500"
       />
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

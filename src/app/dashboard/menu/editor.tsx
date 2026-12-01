@@ -35,11 +35,11 @@ export type Dish = {
 export type Group = { id: string; name: string };
 
 const input =
-  "h-11 w-full rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100";
+  "h-11 w-full rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500";
 const iconBtn =
   "flex h-9 w-9 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-800";
 const primary =
-  "h-11 rounded-lg bg-zinc-900 px-5 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900";
+  "h-11 rounded-lg bg-emerald-700 hover:bg-emerald-800 px-5 text-sm font-medium text-white disabled:opacity-50 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400";
 const secondary = "h-11 rounded-lg border border-zinc-300 px-4 text-sm font-medium dark:border-zinc-700";
 
 const fmt = (n: number) => n.toFixed(3);
@@ -158,7 +158,7 @@ export function MenuEditor({
       )}
 
       {uncategorised.length > 0 && (
-        <section>
+        <section className="rounded-2xl border border-amber-300 bg-white p-4 shadow-sm dark:border-amber-700 dark:bg-zinc-900/60">
           <h2 className="text-lg font-semibold">{t.uncategorised}</h2>
           <p className="mb-2 text-sm text-zinc-600 dark:text-zinc-400">{t.uncategorisedHint}</p>
           <DishList
@@ -179,7 +179,7 @@ export function MenuEditor({
       {cats.map((c, index) => {
         const dishes = items.filter((i) => i.categoryId === c.id);
         return (
-          <section key={c.id} aria-label={c.name}>
+          <section key={c.id} aria-label={c.name} className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60">
             <CategoryHeader
               cat={c}
               count={dishes.length}
@@ -559,7 +559,7 @@ function DishEditor({
   }
 
   return (
-    <form onSubmit={save} className="mt-3 flex flex-col gap-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900">
+    <form onSubmit={save} className="mt-3 flex flex-col gap-3 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-200 dark:bg-zinc-800/60 dark:ring-zinc-700">
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t.dishName}
@@ -577,7 +577,7 @@ function DishEditor({
           onChange={(e) => setDescription(e.target.value)}
           maxLength={1000}
           rows={2}
-          className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-base outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100"
+          className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500"
         />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
@@ -658,7 +658,7 @@ function AddDish({ onCreate, onClose }: { onCreate: (v: { name: string; price: s
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 flex flex-col gap-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900" onKeyDown={(e) => e.key === "Escape" && onClose()}>
+    <form onSubmit={submit} className="mt-2 flex flex-col gap-3 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-200 dark:bg-zinc-800/60 dark:ring-zinc-700" onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
         <input ref={nameRef} autoFocus value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} aria-label={t.dishName} placeholder={t.dishName} className={input} />
         <input value={price} onChange={(e) => setPrice(e.target.value)} required inputMode="decimal" aria-label={t.price} placeholder={t.price} className={input} />

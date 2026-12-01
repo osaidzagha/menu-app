@@ -97,7 +97,7 @@ async function Insights() {
               <span className="w-12 shrink-0 text-zinc-600 tabular-nums dark:text-zinc-400">
                 {String(h).padStart(2, "0")}:00
               </span>
-              <span className="h-3 rounded-sm bg-zinc-900 dark:bg-zinc-100" style={{ width: `${(n / max) * 100}%` }} />
+              <span className="h-3 rounded-sm bg-emerald-700 hover:bg-emerald-800 dark:bg-zinc-100" style={{ width: `${(n / max) * 100}%` }} />
               <span className="tabular-nums">{n}</span>
             </li>
           ))}

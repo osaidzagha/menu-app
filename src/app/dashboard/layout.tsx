@@ -9,7 +9,7 @@ import { DashboardNav } from "./nav";
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <Suspense fallback={<div className="h-14 border-b border-zinc-200 dark:border-zinc-800" />}>
+      <Suspense fallback={<div className="h-16 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950" />}>
         <Header />
       </Suspense>
       <div className="flex flex-1 flex-col">{children}</div>
@@ -21,9 +21,9 @@ async function Header() {
   const session = await requireSession(["owner", "staff"]);
 
   return (
-    <header className="flex h-14 items-stretch justify-between gap-4 border-b border-zinc-200 px-4 dark:border-zinc-800">
-      <div className="flex min-w-0 items-stretch gap-6">
-        <span className="hidden items-center truncate font-semibold sm:flex">
+    <header className="flex h-16 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4 dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="flex min-w-0 items-center gap-6">
+        <span className="hidden items-center truncate text-lg font-semibold tracking-tight sm:flex">
           {session.restaurant?.name ?? strings.appName}
         </span>
         <DashboardNav

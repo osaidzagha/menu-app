@@ -5,7 +5,7 @@ import { createRestaurant, type CreateRestaurantState } from "./actions";
 import { strings } from "@/lib/strings";
 
 const input =
-  "h-11 rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100";
+  "h-11 rounded-lg border border-zinc-300 bg-transparent px-3 text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500";
 
 export function CreateRestaurantForm() {
   const [state, action, pending] = useActionState<CreateRestaurantState, FormData>(
@@ -65,7 +65,7 @@ export function CreateRestaurantForm() {
         <button
           type="submit"
           disabled={pending}
-          className="h-11 self-start rounded-lg bg-zinc-900 px-5 font-medium text-white transition-opacity disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+          className="h-11 self-start rounded-lg bg-emerald-700 hover:bg-emerald-800 px-5 font-medium text-white transition-opacity disabled:opacity-60 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
         >
           {pending ? strings.admin.creating : strings.admin.create}
         </button>

@@ -8,7 +8,7 @@ export default function Home() {
       <p className="text-zinc-600 dark:text-zinc-400">{strings.home.tagline}</p>
       <Link
         href="/login"
-        className="flex h-11 items-center justify-center rounded-lg bg-zinc-900 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+        className="flex h-11 items-center justify-center rounded-lg bg-emerald-700 hover:bg-emerald-800 font-medium text-white dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
       >
         {strings.home.signIn}
       </Link>

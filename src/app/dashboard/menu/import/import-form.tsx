@@ -22,7 +22,7 @@ export function ImportForm() {
         </p>
         <Link
           href="/dashboard/menu"
-          className="rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+          className="rounded-lg bg-emerald-700 hover:bg-emerald-800 px-4 py-2.5 text-sm font-medium text-white dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
         >
           {t.viewItems}
         </Link>
@@ -40,7 +40,7 @@ export function ImportForm() {
           onChange={(e) => setText(e.target.value)}
           rows={12}
           placeholder={t.placeholder}
-          className="rounded-lg border border-zinc-300 bg-transparent p-3 font-mono text-sm font-normal outline-none focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100"
+          className="rounded-lg border border-zinc-300 bg-transparent p-3 font-mono text-sm font-normal outline-none focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-500"
         />
       </label>
 
@@ -76,7 +76,7 @@ export function ImportForm() {
       <button
         type="submit"
         disabled={pending || count === 0}
-        className="self-start rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+        className="self-start rounded-lg bg-emerald-700 hover:bg-emerald-800 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400"
       >
         {pending ? t.importing : t.importButton(count)}
       </button>
