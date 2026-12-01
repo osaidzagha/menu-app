@@ -97,7 +97,7 @@ export function StatusView({
                 </div>
                 <span
                   className={`pb-8 text-lg ${
-                    now ? "font-semibold" : done ? "text-zinc-600 dark:text-zinc-400" : "text-zinc-400 dark:text-zinc-600"
+                    now ? "font-semibold" : done ? "text-zinc-600 dark:text-zinc-400" : "text-zinc-500"
                   }`}
                 >
                   {t.steps[step]}
