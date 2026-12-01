@@ -143,7 +143,7 @@ export function BrandingForm({ values }: { values: BrandingValues }) {
 
       <div className="flex flex-col gap-2">
         <h2 className="text-sm font-medium">{t.preview}</h2>
-        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800" style={themeStyle(theme)}>
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800" style={themeStyle(theme, true)}>
           <div className="relative h-28" style={{ background: cover ? undefined : "var(--brand)" }}>
             {cover && (
               // eslint-disable-next-line @next/next/no-img-element

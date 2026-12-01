@@ -73,13 +73,15 @@ export function darkVariant(hex: string): string {
   return "#ffffff";
 }
 
-export function themeStyle(theme: Theme): React.CSSProperties {
+/** `fixedLight` is for previews on a forced white background: skips the dark-mode variant. */
+export function themeStyle(theme: Theme, fixedLight = false): React.CSSProperties {
   const dark = darkVariant(theme.brand);
   return {
     ["--brand-d" as string]: dark,
     ["--on-brand-d" as string]: onColor(dark),
-    ["--brand" as string]: theme.brand,
-    ["--on-brand" as string]: theme.onBrand,
+    ["--brand-l" as string]: theme.brand,
+    ["--on-brand-l" as string]: theme.onBrand,
+    ...(fixedLight ? { ["--brand" as string]: theme.brand, ["--on-brand" as string]: theme.onBrand } : {}),
     fontFamily: FONTS[theme.fontKey].family,
   };
 }

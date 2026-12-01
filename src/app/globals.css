@@ -43,6 +43,7 @@ body {
 :focus-visible { outline: 2px solid var(--brand, #111); outline-offset: 2px; }
 
 /* Customer pages: use a lighter brand shade on the dark theme so it stays visible. */
+.adapt { --brand: var(--brand-l); --on-brand: var(--on-brand-l); }
 @media (prefers-color-scheme: dark) {
   .adapt { --brand: var(--brand-d); --on-brand: var(--on-brand-d); }
 }
