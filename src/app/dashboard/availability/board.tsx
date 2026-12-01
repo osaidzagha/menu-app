@@ -87,9 +87,9 @@ function Section({
         [...groups.entries()].map(([group, list]) => (
           <div key={group} className="flex flex-col gap-1">
             <h3 className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{group}</h3>
-            <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+            <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white dark:bg-zinc-900 dark:divide-zinc-800 dark:border-zinc-800">
               {list.map((r) => (
-                <li key={r.id} className="flex items-center justify-between gap-3 p-3">
+                <li key={r.id} className="flex items-center justify-between gap-3 p-4">
                   <span className="min-w-0 truncate">{r.name}</span>
                   <Switch row={r} save={save} onFail={onFail} />
                 </li>
