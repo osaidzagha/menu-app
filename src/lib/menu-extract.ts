@@ -145,7 +145,17 @@ export async function extractMenu(files: Upload[]): Promise<Extraction> {
       messages: [{ role: "user", content }],
     });
   } catch (e) {
-    if (e instanceof Anthropic.APIError && e.status === 400) throw new ExtractError("unreadable");
+    // Logged so problems (billing, key, model) show up in Vercel runtime logs.
+    console.error("menu-import: Anthropic error", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e);
+    if (e instanceof Anthropic.APIError) {
+      const msg = e.message.toLowerCase();
+      if (e.status === 401 || e.status === 403) throw new ExtractError("not-configured");
+      if (msg.includes("credit balance") || e.status === 402) throw new ExtractError("billing");
+      if (e.status === 429 || e.status === 529) throw new ExtractError("busy");
+      if (e.status === 400 && (msg.includes("image") || msg.includes("pdf") || msg.includes("document"))) {
+        throw new ExtractError("unreadable");
+      }
+    }
     throw new ExtractError("failed");
   }
 

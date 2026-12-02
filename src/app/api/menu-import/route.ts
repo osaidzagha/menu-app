@@ -49,6 +49,8 @@ export async function POST(req: Request) {
   } catch (e) {
     const code = e instanceof ExtractError ? e.message : "failed";
     if (code === "not-configured") return err("Menu import is not switched on yet. Contact support.", 503);
+    if (code === "billing") return err("Menu import is paused: the AI account needs credit. Contact support.", 503);
+    if (code === "busy") return err("The reader is busy right now. Try again in a minute.", 503);
     if (code === "unreadable") return err("We could not read that file. Try clearer photos or a different PDF.", 422);
     return err("Reading the menu failed. Please try again.", 502);
   }
