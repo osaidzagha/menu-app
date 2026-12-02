@@ -20,7 +20,7 @@ Multi-tenant SaaS for restaurants and cafes in Jordan. Customers scan a QR code 
 - One polished template, themed by logo, brand color, cover, font.
 
 ### Out of scope (v1)
-Payments, pickup/drive-through/delivery, Arabic/RTL, loyalty, analytics, inventory counts, kitchen printers, bulk or AI menu import, customer order editing after submit, multi-branch, self-serve restaurant signup, automated billing/subscription lapse.
+Payments, pickup/drive-through/delivery, Arabic/RTL, loyalty, analytics, inventory counts, kitchen printers, bulk menu import (AI import from photo/PDF was added later by request), customer order editing after submit, multi-branch, self-serve restaurant signup, automated billing/subscription lapse.
 
 ### Roles
 - `super_admin`: platform owner (you).

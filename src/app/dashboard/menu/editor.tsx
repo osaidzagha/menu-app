@@ -124,6 +124,9 @@ export function MenuEditor({
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t.hint}</p>
         </div>
         <div className="flex gap-2">
+          <Link href="/dashboard/menu/import" className={`${secondary} flex items-center`}>
+            {t.importLink}
+          </Link>
           {previewUrl && (
             <Link href={previewUrl} target="_blank" className={`${secondary} flex items-center`}>
               {t.preview}
@@ -143,7 +146,10 @@ export function MenuEditor({
           <h2 className="text-lg font-semibold">{t.startTitle}</h2>
           <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-600 dark:text-zinc-400">{t.startBody}</p>
           <div className="mt-5 flex flex-col items-center gap-2">
-            <button type="button" className={primary} onClick={() => start(() => quickStart())} disabled={pending}>
+            <Link href="/dashboard/menu/import" className={`${primary} flex items-center`}>
+              {t.importLink}
+            </Link>
+            <button type="button" className={secondary} onClick={() => start(() => quickStart())} disabled={pending}>
               {t.startQuick}
             </button>
             <button type="button" className="text-sm underline" onClick={() => setNewCat("")}>
