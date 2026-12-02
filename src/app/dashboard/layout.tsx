@@ -21,6 +21,7 @@ async function Header() {
   const session = await requireSession(["owner", "staff"]);
 
   return (
+    <>
     <header className="flex h-16 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4 dark:border-zinc-800 dark:bg-zinc-950">
       <div className="flex min-w-0 items-center gap-6">
         <span className="hidden items-center truncate text-lg font-semibold tracking-tight sm:flex">
@@ -35,6 +36,7 @@ async function Header() {
                   { href: "/dashboard/menu", label: strings.nav.menu },
                   { href: "/dashboard/tables", label: strings.nav.tables },
                   { href: "/dashboard/branding", label: strings.nav.branding },
+                  { href: "/dashboard/team", label: "Team" },
                 ]
               : [{ href: "/dashboard/availability", label: strings.nav.availability }]),
           ]}
@@ -51,5 +53,11 @@ async function Header() {
         </form>
       </div>
     </header>
+    {session.restaurant && !session.restaurant.is_active && (
+      <p role="status" className="bg-amber-100 px-4 py-3 text-center text-sm text-amber-950">
+        This restaurant&apos;s subscription is paused, so customers cannot order. Contact support to turn it back on.
+      </p>
+    )}
+    </>
   );
 }

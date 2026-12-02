@@ -24,6 +24,7 @@ export default function LoginPage() {
         </p>
       </div>
       <LoginForm />
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">Forgot your password? Staff ask the owner. Owners contact support.</p>
     </main>
   );
 }

@@ -10,7 +10,7 @@ export type Session = {
   userId: string;
   role: Role;
   name: string;
-  restaurant: { id: string; name: string; slug: string } | null;
+  restaurant: { id: string; name: string; slug: string; is_active: boolean } | null;
 };
 
 /** Where each role lands after sign-in. */
@@ -45,7 +45,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
   if (profile.restaurant_id) {
     const { data } = await supabase
       .from("restaurants")
-      .select("id, name, slug")
+      .select("id, name, slug, is_active")
       .eq("id", profile.restaurant_id)
       .maybeSingle();
     restaurant = data;

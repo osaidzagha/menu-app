@@ -114,3 +114,19 @@ export async function setRestaurantActive(formData: FormData) {
   await admin.from("restaurants").update({ is_active: active }).eq("id", id);
   revalidatePath("/admin/restaurants");
 }
+
+export type OwnerPasswordState = { error?: string; success?: string } | undefined;
+
+/** Owner forgot their password: set a new one and give it to them. */
+export async function setOwnerPassword(_prev: OwnerPasswordState, formData: FormData): Promise<OwnerPasswordState> {
+  await requireSession(["super_admin"]);
+  const id = field(formData, "ownerId");
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 10) return { error: strings.admin.errors.password };
+  const admin = createAdminClient();
+  const { data: owner } = await admin.from("profiles").select("id").eq("id", id).eq("role", "owner").maybeSingle();
+  if (!owner) return { error: strings.admin.errors.generic };
+  const { error } = await admin.auth.admin.updateUserById(id, { password });
+  if (error) return { error: strings.admin.errors.generic };
+  return { success: "Password changed. Give it to the owner." };
+}

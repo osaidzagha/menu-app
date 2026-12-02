@@ -5,11 +5,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { strings } from "@/lib/strings";
 import { CreateRestaurantForm } from "./create-form";
 import { setRestaurantActive } from "./actions";
+import { OwnerPassword } from "./owner-password";
 
 export default function AdminRestaurantsPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-4 py-6">
-      <h1 className="text-xl font-semibold">{strings.admin.title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{strings.admin.title}</h1>
 
       <section className="flex flex-col gap-3">
         <div>
@@ -61,7 +62,7 @@ async function RestaurantList() {
   }
 
   return (
-    <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+    <ul className="flex flex-col divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/60">
       {restaurants.map((r) => {
         const owner = owners?.find((o) => o.restaurant_id === r.id);
         return (
@@ -89,16 +90,19 @@ async function RestaurantList() {
                 </span>
               )}
             </div>
+            <div className="flex items-start gap-2">
+            {owner && <OwnerPassword ownerId={owner.id} />}
             <form action={setRestaurantActive}>
               <input type="hidden" name="restaurantId" value={r.id} />
               <input type="hidden" name="active" value={String(!r.is_active)} />
               <button
                 type="submit"
-                className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
+                className="h-11 rounded-xl border border-zinc-300 px-4 text-sm font-medium dark:border-zinc-700"
               >
                 {r.is_active ? strings.admin.deactivate : strings.admin.activate}
               </button>
             </form>
+            </div>
           </li>
         );
       })}
