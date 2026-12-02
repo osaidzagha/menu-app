@@ -108,6 +108,21 @@ export function StatusView({
         </ol>
       )}
 
+      {data.lines.length > 0 && (
+        <ul className="w-full divide-y divide-zinc-200 rounded-2xl border border-zinc-200 text-left dark:divide-zinc-800 dark:border-zinc-800">
+          {data.lines.map((l, i) => (
+            <li key={i} className="flex gap-3 p-4">
+              <span className="tnum w-6 shrink-0 font-semibold">{l.qty}×</span>
+              <span className="min-w-0">
+                <span className="font-medium">{l.name}</span>
+                {l.options && <span className="block text-sm text-zinc-600 dark:text-zinc-400">{l.options}</span>}
+                {l.note && <span className="block text-sm text-zinc-600 dark:text-zinc-400">“{l.note}”</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         {t.total}: {data.total} JOD
       </p>

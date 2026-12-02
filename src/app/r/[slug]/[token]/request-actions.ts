@@ -20,7 +20,7 @@ export async function requestService(slug: string, token: string, type: RequestT
   const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim();
   const [byTable, byIp] = await Promise.all([
     admin.rpc("hit_rate_limit", { p_key: `request:table:${ctx.table.id}`, p_limit: 5, p_window_seconds: 600 }),
-    admin.rpc("hit_rate_limit", { p_key: `request:ip:${ip}`, p_limit: 5, p_window_seconds: 600 }),
+    admin.rpc("hit_rate_limit", { p_key: `request:ip:${ip}`, p_limit: 100, p_window_seconds: 600 }),
   ]);
   if (byTable.error || byIp.error) return { ok: false, error: "generic" };
   if (!byTable.data || !byIp.data) return { ok: false, error: "limit" };

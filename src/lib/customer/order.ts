@@ -88,7 +88,12 @@ export async function priceLines(restaurantId: string, input: OrderLineInput[]):
 
   for (const [index, l] of input.entries()) {
     const item = itemById.get(l.itemId);
-    if (!item) return { ok: false, reason: "invalid" };
+    if (!item) {
+      // The dish was removed after it went into this cart: drop it instead of blocking the order.
+      unavailableNames.push("A dish that is no longer on the menu");
+      invalidIndexes.push(index);
+      continue;
+    }
     const hidden = item.category_id ? activeCat.get(item.category_id) !== true : false;
     const itemGroups = (links.data ?? [])
       .filter((x) => x.item_id === item.id)
@@ -105,19 +110,21 @@ export async function priceLines(restaurantId: string, input: OrderLineInput[]):
     for (const cid of picked) {
       const c = choiceById.get(cid);
       const g = c && itemGroups.find((x) => x.id === c.group_id);
-      if (!c || !g) return { ok: false, reason: "invalid" };
+      // A choice the owner has since deleted or detached: ask the customer to re-add the dish.
+      if (!c || !g) {
+        unavailable = true;
+        continue;
+      }
       if (!c.is_available) unavailable = true;
       const d = g.type === "removals" ? 0 : toFils(c.price_delta);
       delta += d;
       options.push({ group: g.name, type: g.type, choice: c.name, price_delta: d });
     }
-    for (const g of itemGroups) {
+    for (const g of unavailable ? [] : itemGroups) {
       const n = picked.filter((cid) => choiceById.get(cid)?.group_id === g.id).length;
       if (n > g.max_select || n < (g.required ? g.min_select : 0)) {
-        // A required group with no available choices makes the item unavailable.
-        const anyAvailable = (choices.data as C[]).some((c) => c.group_id === g.id && c.is_available);
-        if (g.required && !anyAvailable) unavailable = true;
-        else return { ok: false, reason: "invalid" };
+        // Rules changed since the dish was added (or no choice is left): ask the customer to re-add it.
+        unavailable = true;
       }
     }
     if (unavailable) {

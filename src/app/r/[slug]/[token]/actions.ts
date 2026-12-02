@@ -64,12 +64,13 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     .maybeSingle();
   if (existing) return { ok: true, orderId: existing.id, secret: existing.secret, number: existing.order_number };
 
-  // 6. Rate limit: per table and per IP, 5 orders per 10 minutes.
+  // 6. Rate limit: 5 orders per table per 10 minutes. The IP limit is loose because a whole
+  // restaurant shares one wifi address.
   const h = await headers();
   const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim();
   const [byTable, byIp] = await Promise.all([
     admin.rpc("hit_rate_limit", { p_key: `order:table:${ctx.table.id}`, p_limit: 5, p_window_seconds: 600 }),
-    admin.rpc("hit_rate_limit", { p_key: `order:ip:${ip}`, p_limit: 5, p_window_seconds: 600 }),
+    admin.rpc("hit_rate_limit", { p_key: `order:ip:${ip}`, p_limit: 100, p_window_seconds: 600 }),
   ]);
   if (byTable.error || byIp.error) return { ok: false, error: "generic" };
   if (!byTable.data || !byIp.data) return { ok: false, error: "tooMany" };

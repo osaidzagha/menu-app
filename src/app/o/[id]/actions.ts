@@ -8,6 +8,7 @@ export type OrderStatusData = {
   status: "new" | "preparing" | "ready" | "served" | "cancelled";
   table: string;
   total: string;
+  lines: { name: string; qty: number; options: string; note: string }[];
   orderMoreUrl: string;
   theme: Theme;
 } | null;
@@ -22,15 +23,24 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
     .eq("id", id)
     .maybeSingle();
   if (!order || order.secret !== secret) return null;
-  const [{ data: table }, { data: restaurant }] = await Promise.all([
+  const [{ data: table }, { data: restaurant }, { data: lines }] = await Promise.all([
     admin.from("tables").select("label, token").eq("id", order.table_id).maybeSingle(),
     admin.from("restaurants").select("slug, brand_color, font_key").eq("id", order.restaurant_id).maybeSingle(),
+    admin.from("order_items").select("item_name, quantity, selected_options, note").eq("order_id", id),
   ]);
   return {
     number: order.order_number,
     status: order.status,
     table: table?.label ?? "",
     total: Number(order.total).toFixed(3),
+    lines: (lines ?? []).map((l) => ({
+      name: l.item_name,
+      qty: l.quantity,
+      options: ((l.selected_options ?? []) as { type: string; choice: string }[])
+        .map((o) => (o.type === "removals" ? `No ${o.choice}` : o.choice))
+        .join(", "),
+      note: l.note ?? "",
+    })),
     orderMoreUrl: restaurant && table ? `/r/${restaurant.slug}/${table.token}` : "/",
     theme: makeTheme(restaurant?.brand_color ?? "", restaurant?.font_key ?? ""),
   };
