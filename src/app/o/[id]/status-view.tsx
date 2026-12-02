@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getOrderStatus, type OrderStatusData } from "./actions";
+import { formatAmount } from "@/lib/customer/format";
 import { markOrderDone } from "@/lib/customer/cart-store";
 import { strings } from "@/lib/strings";
 import { themeStyle } from "@/lib/branding";
@@ -124,7 +125,7 @@ export function StatusView({
       )}
 
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {t.total}: {data.total} JOD
+        {t.total}: {formatAmount(Number(data.total))}
       </p>
       <Link
         href={data.orderMoreUrl}

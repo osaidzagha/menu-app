@@ -66,6 +66,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export async function requireSession(roles?: Role[]): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");
+  // A paused subscription locks the whole restaurant out, including staff.
+  if (session.restaurant && !session.restaurant.is_active) redirect("/suspended");
   if (roles && !roles.includes(session.role)) redirect(homeFor(session.role));
   return session;
 }

@@ -190,7 +190,7 @@ export function BrandingForm({ values }: { values: BrandingValues }) {
             <div className="rounded-xl border border-zinc-200 p-3">
               <div className="font-medium">{t.sampleItem}</div>
               <div className="text-sm text-zinc-600">{t.sampleDesc}</div>
-              <div className="mt-1 text-sm font-medium">2.500 JOD</div>
+              <div className="mt-1 text-sm font-medium">2.50</div>
             </div>
             <div className="mt-3 rounded-lg px-4 py-3 text-center font-medium" style={{ background: "var(--brand)", color: "var(--on-brand)" }}>
               {t.sampleButton}

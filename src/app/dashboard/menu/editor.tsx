@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { compressImage } from "@/lib/image";
+import { formatAmount } from "@/lib/customer/format";
 import { strings } from "@/lib/strings";
 import {
   createCategory,
@@ -41,7 +42,7 @@ const primary =
   "h-11 rounded-lg bg-emerald-700 hover:bg-emerald-800 px-5 text-sm font-medium text-white disabled:opacity-50 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400";
 const secondary = "h-11 rounded-lg border border-zinc-300 px-4 text-sm font-medium dark:border-zinc-700";
 
-const fmt = (n: number) => n.toFixed(3);
+const fmt = (n: number) => formatAmount(n);
 
 export function MenuEditor({
   initialCategories,

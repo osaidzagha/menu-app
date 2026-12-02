@@ -1,3 +1,4 @@
+import { formatAmount } from "@/lib/customer/format";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
@@ -87,7 +88,7 @@ async function Editor({ params }: { params: PageProps<"/dashboard/menu/options/[
                       <input
                         name="price"
                         inputMode="decimal"
-                        defaultValue={Number(c.price_delta).toFixed(3)}
+                        defaultValue={formatAmount(Number(c.price_delta))}
                         aria-label={t.choicePrice}
                         className={input + " w-28"}
                       />
