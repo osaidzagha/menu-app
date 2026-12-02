@@ -14,7 +14,7 @@ export const LIMITS = { files: 5, totalBytes: 4_000_000, items: 300, categories:
 
 const MODEL = "claude-sonnet-5-5";
 
-const SYSTEM = `You read restaurant menus from photos and PDFs and call save_menu with the result.
+const SYSTEM = `You read restaurant menus from photos and PDFs. You must always answer by calling the save_menu tool exactly once, with no other text.
 
 Accuracy rules:
 - Copy dish names, descriptions and prices exactly as printed. Never invent a dish, description or price. If text is unreadable, skip it and add a warning saying what was skipped.
@@ -141,7 +141,6 @@ export async function extractMenu(files: Upload[]): Promise<Extraction> {
       max_tokens: 12_000,
       system: SYSTEM,
       tools: [TOOL],
-      tool_choice: { type: "tool", name: "save_menu" },
       messages: [{ role: "user", content }],
     });
   } catch (e) {
