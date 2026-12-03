@@ -30,7 +30,7 @@ export type CustomerContext =
   | { state: "unavailable" }
   | {
       state: "ok";
-      restaurant: { id: string; name: string; logoUrl: string | null; coverUrl: string | null; paused: boolean };
+      restaurant: { id: string; name: string; logoUrl: string | null; paused: boolean; payFirst: boolean };
       theme: Theme;
       table: { id: string; label: string };
     };
@@ -43,7 +43,7 @@ export async function getCustomerContext(slug: string, token: string): Promise<C
   const { data: row } = await admin
     .from("tables")
     .select(
-      "id, label, is_active, restaurants!inner(id, name, logo_url, cover_url, brand_color, font_key, is_active, ordering_paused)",
+      "id, label, is_active, restaurants!inner(id, name, logo_url, is_active, ordering_paused, pay_first)",
     )
     .eq("token", token)
     .eq("restaurants.slug", slug)
@@ -60,10 +60,10 @@ export async function getCustomerContext(slug: string, token: string): Promise<C
       id: restaurant.id,
       name: restaurant.name,
       logoUrl: restaurant.logo_url,
-      coverUrl: restaurant.cover_url,
       paused: restaurant.ordering_paused,
+      payFirst: restaurant.pay_first,
     },
-    theme: makeTheme(restaurant.brand_color, restaurant.font_key),
+    theme: makeTheme(),
     table: { id: table.id, label: table.label },
   };
 }

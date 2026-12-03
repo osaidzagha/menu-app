@@ -2,7 +2,7 @@ export const BOARD_ORDER_SELECT =
   "id, order_number, status, customer_note, total, created_at, tables(label), order_items(id, item_name, quantity, selected_options, note)";
 export const BOARD_REQUEST_SELECT = "id, type, created_at, tables(label)";
 
-export type BoardStatus = "new" | "preparing" | "ready" | "served" | "cancelled";
+export type BoardStatus = "awaiting_payment" | "new" | "preparing" | "ready" | "served" | "cancelled";
 export type BoardOrder = {
   id: string;
   order_number: number;

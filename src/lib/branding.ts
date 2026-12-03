@@ -50,9 +50,13 @@ export function enforceContrast(hex: string): { color: string; adjusted: boolean
   return { color: "#111827", adjusted: true };
 }
 
+/** One look for every restaurant: a deep forest green with an elegant serif. */
+export const SITE_BRAND = "#1f3d2f";
+export const SITE_FONT: FontKey = "playfair";
+
 export type Theme = { brand: string; onBrand: string; fontKey: FontKey };
 
-export function makeTheme(brand: string, fontKey: string): Theme {
+export function makeTheme(brand: string = SITE_BRAND, fontKey: string = SITE_FONT): Theme {
   const color = isHexColor(brand) ? brand : "#111827";
   return { brand: color, onBrand: onColor(color), fontKey: isFontKey(fontKey) ? fontKey : "inter" };
 }

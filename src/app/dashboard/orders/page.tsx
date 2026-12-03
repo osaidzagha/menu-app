@@ -20,10 +20,10 @@ async function Board() {
   const restaurantId = session.restaurant!.id;
   const [orders, requests, restaurant] = await Promise.all([
     supabase.from("orders").select(BOARD_ORDER_SELECT).eq("restaurant_id", restaurantId)
-      .in("status", ["new", "preparing", "ready"]).order("created_at"),
+      .in("status", ["awaiting_payment", "new", "preparing", "ready"]).order("created_at"),
     supabase.from("table_requests").select(BOARD_REQUEST_SELECT).eq("restaurant_id", restaurantId)
       .eq("status", "open").order("created_at"),
-    supabase.from("restaurants").select("ordering_paused").eq("id", restaurantId).single(),
+    supabase.from("restaurants").select("ordering_paused, pay_first").eq("id", restaurantId).single(),
   ]);
   return (
     <>
@@ -32,6 +32,7 @@ async function Board() {
         initialOrders={(orders.data ?? []) as unknown as BoardOrder[]}
         initialRequests={(requests.data ?? []) as unknown as BoardRequest[]}
         initialPaused={restaurant.data?.ordering_paused ?? false}
+        payFirst={restaurant.data?.pay_first ?? false}
       />
     </>
   );

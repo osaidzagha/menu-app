@@ -5,9 +5,10 @@ import { makeTheme, type Theme } from "@/lib/branding";
 
 export type OrderStatusData = {
   number: number;
-  status: "new" | "preparing" | "ready" | "served" | "cancelled";
+  status: "awaiting_payment" | "new" | "preparing" | "ready" | "served" | "cancelled";
   table: string;
   total: string;
+  payFirst: boolean;
   lines: { name: string; qty: number; options: string; note: string }[];
   orderMoreUrl: string;
   theme: Theme;
@@ -25,7 +26,7 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
   if (!order || order.secret !== secret) return null;
   const [{ data: table }, { data: restaurant }, { data: lines }] = await Promise.all([
     admin.from("tables").select("label, token").eq("id", order.table_id).maybeSingle(),
-    admin.from("restaurants").select("slug, brand_color, font_key").eq("id", order.restaurant_id).maybeSingle(),
+    admin.from("restaurants").select("slug, pay_first").eq("id", order.restaurant_id).maybeSingle(),
     admin.from("order_items").select("item_name, quantity, selected_options, note").eq("order_id", id),
   ]);
   return {
@@ -33,6 +34,7 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
     status: order.status,
     table: table?.label ?? "",
     total: Number(order.total).toFixed(3),
+    payFirst: restaurant?.pay_first ?? false,
     lines: (lines ?? []).map((l) => ({
       name: l.item_name,
       qty: l.quantity,
@@ -42,6 +44,6 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
       note: l.note ?? "",
     })),
     orderMoreUrl: restaurant && table ? `/r/${restaurant.slug}/${table.token}` : "/",
-    theme: makeTheme(restaurant?.brand_color ?? "", restaurant?.font_key ?? ""),
+    theme: makeTheme(),
   };
 }

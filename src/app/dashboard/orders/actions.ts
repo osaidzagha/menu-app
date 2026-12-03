@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-const STATUSES = ["new", "preparing", "ready", "served", "cancelled"] as const;
+const STATUSES = ["awaiting_payment", "new", "preparing", "ready", "served", "cancelled"] as const;
 type Status = (typeof STATUSES)[number];
 
 async function context() {

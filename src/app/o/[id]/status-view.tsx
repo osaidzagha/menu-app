@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getOrderStatus, type OrderStatusData } from "./actions";
-import { formatAmount } from "@/lib/customer/format";
+import { formatAmount, tableName } from "@/lib/customer/format";
 import { markOrderDone } from "@/lib/customer/cart-store";
 import { strings } from "@/lib/strings";
 import { themeStyle } from "@/lib/branding";
 
 const t = strings.customer.status;
 const STEPS = ["new", "preparing", "ready", "served"] as const;
+const PAY_FIRST_STEPS = ["awaiting_payment", ...STEPS] as const;
 
 export function StatusView({
   id,
@@ -54,18 +55,25 @@ export function StatusView({
     };
   }, [id, secret, finished]);
 
-  const index = STEPS.indexOf(data.status as (typeof STEPS)[number]);
+  const steps = data.status === "awaiting_payment" || data.payFirst ? PAY_FIRST_STEPS : STEPS;
+  const index = (steps as readonly string[]).indexOf(data.status);
 
   return (
     <main style={themeStyle(data.theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-md flex-col items-center gap-6 p-6 text-center">
       <div className="mt-6 flex flex-col gap-1">
         <h1 className="text-6xl font-semibold tracking-tight">#{data.number}</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">{t.table(data.table)}</p>
+        <p className="text-zinc-600 dark:text-zinc-400">{tableName(data.table)}</p>
       </div>
 
       {offline && !finished && (
         <p role="status" className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
           {t.offline}
+        </p>
+      )}
+
+      {data.status === "awaiting_payment" && (
+        <p role="status" className="w-full rounded-2xl border-2 border-[var(--brand)] p-4 text-lg font-medium">
+          {t.payAtCounter}
         </p>
       )}
 
@@ -75,7 +83,7 @@ export function StatusView({
         </p>
       ) : (
         <ol className="flex w-full flex-col text-left" aria-live="polite">
-          {STEPS.map((step, i) => {
+          {steps.map((step, i) => {
             const done = i < index;
             const now = i === index;
             return (
@@ -92,7 +100,7 @@ export function StatusView({
                   >
                     {done ? "✓" : <span className={now ? "pulse-dot h-2.5 w-2.5 rounded-full bg-[var(--brand)]" : ""} />}
                   </span>
-                  {i < STEPS.length - 1 && (
+                  {i < steps.length - 1 && (
                     <span className={`w-0.5 flex-1 ${done ? "bg-[var(--brand)]" : "bg-zinc-200 dark:bg-zinc-800"}`} />
                   )}
                 </div>

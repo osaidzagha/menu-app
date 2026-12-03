@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { MenuData, MenuItem } from "@/lib/customer/data";
-import { formatFils } from "@/lib/customer/format";
+import { formatFils, tableName } from "@/lib/customer/format";
 import { addLine, readActiveOrder, useCart, type ActiveOrder } from "@/lib/customer/cart-store";
 import { strings } from "@/lib/strings";
 import { themeStyle, type Theme } from "@/lib/branding";
@@ -23,7 +23,7 @@ export function MenuView({
 }: {
   slug: string;
   token: string;
-  restaurant: { name: string; logoUrl: string | null; coverUrl: string | null; paused: boolean };
+  restaurant: { name: string; logoUrl: string | null; paused: boolean };
   theme: Theme;
   table: { label: string };
   menu: MenuData;
@@ -93,15 +93,7 @@ export function MenuView({
   return (
     <div style={themeStyle(theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-2xl flex-col pb-28">
       <header>
-        {restaurant.coverUrl ? (
-          <div className="relative h-44 overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={restaurant.coverUrl} alt="" fetchPriority="high" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-          </div>
-        ) : (
-          <div className="h-4 bg-[var(--brand)]" />
-        )}
+        <div className="h-4 bg-[var(--brand)]" />
         <div className="flex items-center gap-4 px-5 pt-6 pb-5">
           {restaurant.logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -109,7 +101,7 @@ export function MenuView({
           )}
           <div className="min-w-0 flex-1">
             <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance">{restaurant.name}</h1>
-            <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{t.table(table.label)}</p>
+            <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{tableName(table.label)}</p>
           </div>
         </div>
       </header>

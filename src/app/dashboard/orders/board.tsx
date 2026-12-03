@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { createAlertAudio, type AlertAudio } from "@/lib/alert-sound";
 import { strings } from "@/lib/strings";
+import { tableName } from "@/lib/customer/format";
 import { resolveRequest, setOrderingPaused, setOrderStatus } from "./actions";
 import {
   BOARD_ORDER_SELECT,
@@ -16,7 +17,13 @@ import {
 
 const t = strings.orders;
 const COLUMNS = ["new", "preparing", "ready"] as const;
-const NEXT: Record<"new" | "preparing" | "ready", BoardStatus> = { new: "preparing", preparing: "ready", ready: "served" };
+const NEXT: Record<"awaiting_payment" | "new" | "preparing" | "ready", BoardStatus> = {
+  awaiting_payment: "new",
+  new: "preparing",
+  preparing: "ready",
+  ready: "served",
+};
+const UNPAID_MINUTES = 15;
 const smallButton = "min-h-12 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700";
 
 type Undo = { id: string; from: BoardStatus; to: BoardStatus; label: string };
@@ -25,10 +32,12 @@ export function OrdersBoard({
   initialOrders,
   initialRequests,
   initialPaused,
+  payFirst,
 }: {
   initialOrders: BoardOrder[];
   initialRequests: BoardRequest[];
   initialPaused: boolean;
+  payFirst: boolean;
 }) {
   const [orders, setOrders] = useState(initialOrders);
   const [requests, setRequests] = useState(initialRequests);
@@ -47,7 +56,7 @@ export function OrdersBoard({
 
   const refetch = useCallback(async () => {
     const [o, r] = await Promise.all([
-      supabase.from("orders").select(BOARD_ORDER_SELECT).in("status", ["new", "preparing", "ready"]).order("created_at"),
+      supabase.from("orders").select(BOARD_ORDER_SELECT).in("status", ["awaiting_payment", "new", "preparing", "ready"]).order("created_at"),
       supabase.from("table_requests").select(BOARD_REQUEST_SELECT).eq("status", "open").order("created_at"),
     ]);
     if (o.data) setOrders(o.data as unknown as BoardOrder[]);
@@ -182,18 +191,21 @@ export function OrdersBoard({
   }
 
   const byStatus = (s: string) => orders.filter((o) => o.status === s);
+  // Unpaid orders cancel themselves on the server after 15 minutes; hide them here the moment they expire.
+  const waiting = orders.filter((o) => o.status === "awaiting_payment" && minutes(o.created_at) < UNPAID_MINUTES);
 
   function Card({ o }: { o: BoardOrder }) {
     const mins = minutes(o.created_at);
-    const late = o.status !== "ready" && mins >= 20 ? "text-red-600" : o.status !== "ready" && mins >= 10 ? "text-amber-600" : "text-zinc-600 dark:text-zinc-400";
-    const status = o.status as "new" | "preparing" | "ready";
-    const ACCENT = { new: "border-l-amber-400", preparing: "border-l-sky-400", ready: "border-l-emerald-500" } as const;
+    const unpaid = o.status === "awaiting_payment";
+    const late = unpaid ? "text-amber-700 dark:text-amber-400" : o.status !== "ready" && mins >= 20 ? "text-red-600" : o.status !== "ready" && mins >= 10 ? "text-amber-600" : "text-zinc-600 dark:text-zinc-400";
+    const status = o.status as "awaiting_payment" | "new" | "preparing" | "ready";
+    const ACCENT = { awaiting_payment: "border-l-zinc-400", new: "border-l-amber-400", preparing: "border-l-sky-400", ready: "border-l-emerald-500" } as const;
     return (
       <li className={`flex flex-col gap-3 rounded-2xl border border-l-4 border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 ${ACCENT[status]}`}>
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-2xl font-bold tabular-nums">#{o.order_number}</span>
-          <span className="font-medium">{t.table(tableLabel(o.tables))}</span>
-          <span className={`text-sm ${late}`}>{t.waiting(mins)}</span>
+          <span className="font-medium">{tableName(tableLabel(o.tables))}</span>
+          <span className={`text-sm ${late}`}>{unpaid ? t.cancelsIn(UNPAID_MINUTES - mins) : t.waiting(mins)}</span>
         </div>
         <ul className="flex flex-col gap-2">
           {o.order_items.map((it) => (
@@ -296,7 +308,7 @@ export function OrdersBoard({
                 <div>
                   <div className="font-semibold">{t.requestType[r.type]}</div>
                   <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                    {t.table(tableLabel(r.tables))} · {t.waiting(minutes(r.created_at))}
+                    {tableName(tableLabel(r.tables))} · {t.waiting(minutes(r.created_at))}
                   </div>
                 </div>
                 <button
@@ -312,6 +324,23 @@ export function OrdersBoard({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {(payFirst || waiting.length > 0) && (
+        <section aria-label={t.waitingPayment} className="flex flex-col gap-2">
+          <h2 className="text-base font-semibold text-zinc-700 dark:text-zinc-300">
+            {t.waitingPayment} ({waiting.length})
+          </h2>
+          {waiting.length === 0 ? (
+            <p className="text-sm text-zinc-500">{t.nonePayment}</p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {waiting.map((o) => (
+                <Card key={o.id} o={o} />
+              ))}
+            </ul>
+          )}
         </section>
       )}
 

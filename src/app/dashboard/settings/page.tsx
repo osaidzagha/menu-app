@@ -1,0 +1,26 @@
+import { Suspense } from "react";
+import { requireSession } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { strings } from "@/lib/strings";
+import { SettingsForm } from "./settings-form";
+
+export default function SettingsPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 py-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">Your logo and how customers pay.</p>
+      </div>
+      <Suspense fallback={<p>{strings.loading}</p>}>
+        <Form />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Form() {
+  const session = await requireSession(["owner"]);
+  const supabase = await createClient();
+  const { data } = await supabase.from("restaurants").select("logo_url, pay_first").eq("id", session.restaurant!.id).single();
+  return <SettingsForm logoUrl={data!.logo_url} payFirst={data!.pay_first} />;
+}

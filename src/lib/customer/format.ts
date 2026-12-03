@@ -7,3 +7,6 @@ export const formatAmount = (n: number) => {
   return three.endsWith("0") ? n.toFixed(2) : three;
 };
 export const formatFils = (f: number) => formatAmount(f / 1000);
+
+/** "3" -> "Table 3"; a named spot such as "Counter" or "Takeaway" stays as is. */
+export const tableName = (label: string) => (/^\d+$/.test(label.trim()) ? `Table ${label.trim()}` : label);

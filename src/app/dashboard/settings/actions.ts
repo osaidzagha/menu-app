@@ -1,0 +1,57 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireSession } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+const BUCKET = "menu-images";
+
+export type SettingsState = { error?: string; saved?: string } | undefined;
+
+function pathFromUrl(url: string | null | undefined, restaurantId: string) {
+  if (!url) return null;
+  const marker = `/${BUCKET}/`;
+  const i = url.indexOf(marker);
+  if (i < 0) return null;
+  const path = url.slice(i + marker.length);
+  return path.startsWith(`${restaurantId}/`) ? path : null;
+}
+
+export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const session = await requireSession(["owner"]);
+  if (!session.restaurant) throw new Error("Owner without restaurant");
+  const restaurantId = session.restaurant.id;
+  const supabase = await createClient();
+  const admin = createAdminClient();
+
+  const payFirst = String(formData.get("pay_first") ?? "") === "true";
+  const updates: { pay_first: boolean; logo_url?: string | null } = { pay_first: payFirst };
+
+  const { data: current } = await supabase.from("restaurants").select("logo_url").eq("id", restaurantId).single();
+  const toDelete: string[] = [];
+
+  const file = formData.get("logo");
+  if (file instanceof File && file.size > 0) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return { error: "Use a JPG, PNG or WebP image." };
+    if (file.size > 2 * 1024 * 1024) return { error: "The logo is too large. Use an image under 2 MB." };
+    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+    const path = `${restaurantId}/logo-${crypto.randomUUID()}.${ext}`;
+    const { error } = await admin.storage.from(BUCKET).upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+    if (error) return { error: "Could not upload the logo. Try again." };
+    updates.logo_url = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const old = pathFromUrl(current?.logo_url, restaurantId);
+    if (old) toDelete.push(old);
+  } else if (formData.get("remove_logo") === "on") {
+    updates.logo_url = null;
+    const old = pathFromUrl(current?.logo_url, restaurantId);
+    if (old) toDelete.push(old);
+  }
+
+  const { error } = await supabase.from("restaurants").update(updates).eq("id", restaurantId);
+  if (error) return { error: "Could not save. Try again." };
+  if (toDelete.length) await admin.storage.from(BUCKET).remove(toDelete);
+
+  revalidatePath("/dashboard", "layout");
+  return { saved: "Saved." };
+}

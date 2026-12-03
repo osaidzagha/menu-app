@@ -20,7 +20,7 @@ export async function SetupChecklist({ restaurantId, slug }: { restaurantId: str
 
   const steps = [
     { ...t.menu, done: hasMenu, href: "/dashboard/menu" },
-    { ...t.branding, done: hasBrand, href: "/dashboard/branding" },
+    { ...t.branding, done: hasBrand, href: "/dashboard/settings" },
     { ...t.tables, done: hasTable, href: "/dashboard/tables" },
   ];
   const previewToken = tables.data?.[0]?.token;

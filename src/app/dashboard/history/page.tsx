@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatAmount } from "@/lib/customer/format";
+import { formatAmount, tableName } from "@/lib/customer/format";
 import { BOARD_ORDER_SELECT, tableLabel, type BoardOrder } from "../orders/types";
 
 // Jordan has used one fixed offset (UTC+3) since 2022.
@@ -16,6 +16,7 @@ const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digi
 const longDay = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeZone: "UTC" });
 
 const statusText: Record<string, string> = {
+  awaiting_payment: "Not paid",
   new: "New",
   preparing: "Preparing",
   ready: "Ready",
@@ -50,7 +51,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/dashboard/h
     .order("created_at", { ascending: false })
     .limit(500);
   const orders = (data ?? []) as unknown as BoardOrder[];
-  const counted = orders.filter((o) => o.status !== "cancelled");
+  const counted = orders.filter((o) => o.status !== "cancelled" && o.status !== "awaiting_payment");
   const sales = counted.reduce((n, o) => n + Number(o.total), 0);
 
   const nav = "flex h-11 items-center rounded-xl border border-zinc-300 px-4 text-sm font-medium dark:border-zinc-700";
@@ -102,7 +103,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/dashboard/h
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="flex items-baseline gap-3">
                   <span className="tnum text-xl font-bold">#{o.order_number}</span>
-                  <span className="font-medium">Table {tableLabel(o.tables)}</span>
+                  <span className="font-medium">{tableName(tableLabel(o.tables))}</span>
                   <span className="tnum text-sm text-zinc-600 dark:text-zinc-400">{time.format(new Date(o.created_at))}</span>
                 </div>
                 <div className="flex items-center gap-3">

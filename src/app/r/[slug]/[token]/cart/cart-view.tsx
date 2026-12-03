@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { formatFils } from "@/lib/customer/format";
+import { formatFils, tableName } from "@/lib/customer/format";
 import { saveActiveOrder, useCart, writeCart } from "@/lib/customer/cart-store";
 import { strings } from "@/lib/strings";
 import { themeStyle, type Theme } from "@/lib/branding";
@@ -15,12 +15,14 @@ export function CartView({
   slug,
   token,
   paused,
+  payFirst,
   table,
   theme,
 }: {
   slug: string;
   token: string;
   paused: boolean;
+  payFirst: boolean;
   table: string;
   theme: Theme;
 }) {
@@ -81,7 +83,7 @@ export function CartView({
     <div style={themeStyle(theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-5 px-5 pt-8 pb-44">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight">{t.cartTitle}</h1>
-        <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{t.table(table)}</p>
+        <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{tableName(table)}</p>
       </header>
 
       {paused && (
@@ -142,7 +144,7 @@ export function CartView({
               <span>{t.total}</span>
               <span className="tnum">{formatFils(total)}</span>
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{t.paymentAtVenue}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{payFirst ? t.paymentFirst : t.paymentAtVenue}</p>
             <button
               type="button"
               onClick={submit}

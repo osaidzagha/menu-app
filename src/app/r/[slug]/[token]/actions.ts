@@ -81,6 +81,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     p_table: ctx.table.id,
     p_key: input.key,
     p_note: input.note.trim(),
+    p_status: ctx.restaurant.payFirst ? "awaiting_payment" : "new",
     p_total: (priced.total / 1000).toFixed(3),
     p_lines: priced.lines.map((l) => ({
       item_id: l.itemId,
