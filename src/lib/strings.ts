@@ -373,6 +373,7 @@ export const strings = {
       payAtCounter: "Pay at the counter and show this number. If it is not paid within 15 minutes, the order is cancelled.",
       cancelled: "This order was cancelled. Please ask a member of staff.",
       orderMore: "Order more",
+      leaveReview: "Enjoyed it? Leave a review",
       total: "Total",
       invalid: "We could not find this order.",
       updating: "Updating...",

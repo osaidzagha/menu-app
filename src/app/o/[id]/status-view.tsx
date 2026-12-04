@@ -135,6 +135,16 @@ export function StatusView({
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         {t.total}: {formatAmount(Number(data.total))}
       </p>
+      {data.status === "served" && data.reviewUrl && (
+        <a
+          href={data.reviewUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full rounded-2xl border-2 border-[var(--gold)] px-8 py-4 font-medium"
+        >
+          {t.leaveReview}
+        </a>
+      )}
       <Link
         href={data.orderMoreUrl}
         className="rounded-2xl bg-[var(--brand)] px-8 py-4 font-medium text-[var(--on-brand)]"

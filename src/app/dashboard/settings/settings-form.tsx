@@ -9,7 +9,7 @@ const MODES = [
   { value: true, title: "Pay at the counter first", body: "Orders wait until staff tap Paid. Unpaid orders cancel after 15 minutes. Best for cafes and fast food." },
 ] as const;
 
-export function SettingsForm({ logoUrl, payFirst }: { logoUrl: string | null; payFirst: boolean }) {
+export function SettingsForm({ logoUrl, payFirst, reviewUrl }: { logoUrl: string | null; payFirst: boolean; reviewUrl: string }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, undefined);
   const [preview, setPreview] = useState<string | null>(logoUrl);
   const [removed, setRemoved] = useState(false);
@@ -86,6 +86,25 @@ export function SettingsForm({ logoUrl, payFirst }: { logoUrl: string | null; pa
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Google reviews</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Paste your Google review link. Customers see a &quot;Leave a review&quot; button once their order is served. Leave it empty to hide the button.
+        </p>
+        <input
+          name="google_review_url"
+          type="text"
+          inputMode="url"
+          defaultValue={reviewUrl}
+          placeholder="https://g.page/r/..."
+          maxLength={500}
+          className="h-12 w-full rounded-xl border border-zinc-300 bg-white px-4 text-base outline-none focus:border-emerald-600 dark:border-zinc-700 dark:bg-zinc-900"
+        />
+        <p className="text-sm text-zinc-500">
+          Find it in Google Business Profile: Get more reviews, then Share review form.
+        </p>
       </section>
 
       {state?.error && (

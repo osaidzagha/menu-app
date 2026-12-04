@@ -18,6 +18,25 @@ function pathFromUrl(url: string | null | undefined, restaurantId: string) {
   return path.startsWith(`${restaurantId}/`) ? path : null;
 }
 
+const REVIEW_HOSTS = ["google.com", "g.page", "g.co", "goo.gl"];
+
+/** Returns a clean https Google link, null for empty, or undefined when invalid. */
+function cleanReviewUrl(raw: string): string | null | undefined {
+  const v = raw.trim();
+  if (!v) return null;
+  let u: URL;
+  try {
+    u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+  } catch {
+    return undefined;
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return undefined;
+  u.protocol = "https:";
+  const host = u.hostname.toLowerCase();
+  if (!REVIEW_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) return undefined;
+  return u.toString().slice(0, 500);
+}
+
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
   const session = await requireSession(["owner"]);
   if (!session.restaurant) throw new Error("Owner without restaurant");
@@ -26,7 +45,12 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   const admin = createAdminClient();
 
   const payFirst = String(formData.get("pay_first") ?? "") === "true";
-  const updates: { pay_first: boolean; logo_url?: string | null } = { pay_first: payFirst };
+  const reviewUrl = cleanReviewUrl(String(formData.get("google_review_url") ?? ""));
+  if (reviewUrl === undefined) return { error: "That is not a Google link. Copy the review link from your Google Business profile." };
+  const updates: { pay_first: boolean; google_review_url: string | null; logo_url?: string | null } = {
+    pay_first: payFirst,
+    google_review_url: reviewUrl,
+  };
 
   const { data: current } = await supabase.from("restaurants").select("logo_url").eq("id", restaurantId).single();
   const toDelete: string[] = [];

@@ -11,6 +11,7 @@ export type OrderStatusData = {
   payFirst: boolean;
   lines: { name: string; qty: number; options: string; note: string }[];
   orderMoreUrl: string;
+  reviewUrl: string | null;
   theme: Theme;
 } | null;
 
@@ -26,7 +27,7 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
   if (!order || order.secret !== secret) return null;
   const [{ data: table }, { data: restaurant }, { data: lines }] = await Promise.all([
     admin.from("tables").select("label, token").eq("id", order.table_id).maybeSingle(),
-    admin.from("restaurants").select("slug, pay_first").eq("id", order.restaurant_id).maybeSingle(),
+    admin.from("restaurants").select("slug, pay_first, google_review_url").eq("id", order.restaurant_id).maybeSingle(),
     admin.from("order_items").select("item_name, quantity, selected_options, note").eq("order_id", id),
   ]);
   return {
@@ -44,6 +45,7 @@ export async function getOrderStatus(id: string, secret: string): Promise<OrderS
       note: l.note ?? "",
     })),
     orderMoreUrl: restaurant && table ? `/r/${restaurant.slug}/${table.token}` : "/",
+    reviewUrl: restaurant?.google_review_url ?? null,
     theme: makeTheme(),
   };
 }
