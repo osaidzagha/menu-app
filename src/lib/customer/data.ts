@@ -30,10 +30,13 @@ export type CustomerContext =
   | { state: "unavailable" }
   | {
       state: "ok";
-      restaurant: { id: string; name: string; logoUrl: string | null; paused: boolean; payFirst: boolean };
+      restaurant: { id: string; name: string; logoUrl: string | null; paused: boolean; offline: boolean; payFirst: boolean };
       theme: Theme;
       table: { id: string; label: string };
     };
+
+/** Tablet is considered gone after this long without a heartbeat (it sends one every 30 s). */
+const BOARD_STALE_MS = 150_000;
 
 /** Resolves slug + table token. Both must match the same restaurant. */
 export async function getCustomerContext(slug: string, token: string): Promise<CustomerContext> {
@@ -43,7 +46,7 @@ export async function getCustomerContext(slug: string, token: string): Promise<C
   const { data: row } = await admin
     .from("tables")
     .select(
-      "id, label, is_active, restaurants!inner(id, name, logo_url, is_active, ordering_paused, pay_first)",
+      "id, label, is_active, restaurants!inner(id, name, logo_url, is_active, ordering_paused, pay_first, board_seen_at, watch_board)",
     )
     .eq("token", token)
     .eq("restaurants.slug", slug)
@@ -54,13 +57,17 @@ export async function getCustomerContext(slug: string, token: string): Promise<C
   if (!restaurant) return { state: "invalid" };
   const table = row;
   if (!restaurant.is_active || !table.is_active) return { state: "unavailable" };
+  // No tablet has been open lately: nobody would see an order, so do not take one.
+  const seen = restaurant.board_seen_at ? new Date(restaurant.board_seen_at).getTime() : 0;
+  const offline = restaurant.watch_board && Date.now() - seen > BOARD_STALE_MS;
   return {
     state: "ok",
     restaurant: {
       id: restaurant.id,
       name: restaurant.name,
       logoUrl: restaurant.logo_url,
-      paused: restaurant.ordering_paused,
+      paused: restaurant.ordering_paused || offline,
+      offline,
       payFirst: restaurant.pay_first,
     },
     theme: makeTheme(),

@@ -321,6 +321,7 @@ export const strings = {
     menuSection: "Menu",
     soldOut: "Sold out",
     pausedBanner: "Ordering is paused right now. Please ask a member of staff.",
+    offlineBanner: "Ordering is not available right now. Please call a waiter.",
     unavailableTitle: "This menu is not available",
     unavailableBody: "Please ask a member of staff for help.",
     invalidTitle: "This link does not work",

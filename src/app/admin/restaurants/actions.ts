@@ -130,3 +130,10 @@ export async function setOwnerPassword(_prev: OwnerPasswordState, formData: Form
   if (error) return { error: strings.admin.errors.generic };
   return { success: "Password changed. Give it to the owner." };
 }
+
+export async function setWatchBoard(id: string, watch: boolean): Promise<void> {
+  await requireSession(["super_admin"]);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await createAdminClient().from("restaurants").update({ watch_board: !!watch }).eq("id", id);
+  revalidatePath("/admin/restaurants");
+}

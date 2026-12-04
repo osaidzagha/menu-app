@@ -23,7 +23,7 @@ export function MenuView({
 }: {
   slug: string;
   token: string;
-  restaurant: { name: string; logoUrl: string | null; paused: boolean };
+  restaurant: { name: string; logoUrl: string | null; paused: boolean; offline: boolean };
   theme: Theme;
   table: { label: string };
   menu: MenuData;
@@ -110,7 +110,7 @@ export function MenuView({
 
       {restaurant.paused && (
         <p role="status" className="mx-5 mt-4 rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
-          {t.pausedBanner}
+          {restaurant.offline ? t.offlineBanner : t.pausedBanner}
         </p>
       )}
       {active && (

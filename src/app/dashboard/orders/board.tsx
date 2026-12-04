@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { createAlertAudio, type AlertAudio } from "@/lib/alert-sound";
 import { strings } from "@/lib/strings";
 import { tableName } from "@/lib/customer/format";
-import { resolveRequest, setOrderingPaused, setOrderStatus } from "./actions";
+import { boardHeartbeat, resolveRequest, setOrderingPaused, setOrderStatus } from "./actions";
 import {
   BOARD_ORDER_SELECT,
   BOARD_REQUEST_SELECT,
@@ -62,6 +62,21 @@ export function OrdersBoard({
     if (o.data) setOrders(o.data as unknown as BoardOrder[]);
     if (r.data) setRequests(r.data as unknown as BoardRequest[]);
   }, [supabase]);
+
+  // Tell the server a tablet is watching, so customers can order. Stops when the board is closed.
+  useEffect(() => {
+    const beat = () => void boardHeartbeat().catch(() => {});
+    beat();
+    const timer = setInterval(beat, 30000);
+    const wake = () => document.visibilityState !== "hidden" && beat();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", beat);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", beat);
+    };
+  }, []);
 
   // Realtime: any change refetches. Full refetch on every (re)connect.
   useEffect(() => {

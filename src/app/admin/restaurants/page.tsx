@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { strings } from "@/lib/strings";
 import { CreateRestaurantForm } from "./create-form";
-import { setRestaurantActive } from "./actions";
+import { setRestaurantActive, setWatchBoard } from "./actions";
 import { OwnerPassword } from "./owner-password";
 
 export default function AdminRestaurantsPage() {
@@ -35,6 +35,13 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Amman",
 });
 
+function tabletStatus(seenAt: string | null, watch: boolean) {
+  if (!seenAt) return `Tablet: never opened${watch ? "" : " (check off)"}`;
+  const mins = Math.floor((Date.now() - new Date(seenAt).getTime()) / 60000);
+  const state = mins < 3 ? "online" : mins < 60 ? `offline, last seen ${mins} min ago` : `offline, last seen ${dateFormat.format(new Date(seenAt))}`;
+  return `Tablet: ${state}${watch ? "" : " (check off)"}`;
+}
+
 async function RestaurantList() {
   await requireSession(["super_admin"]);
   const supabase = await createClient();
@@ -42,7 +49,7 @@ async function RestaurantList() {
   const [{ data: restaurants }, { data: owners }] = await Promise.all([
     supabase
       .from("restaurants")
-      .select("id, name, slug, is_active, created_at")
+      .select("id, name, slug, is_active, created_at, board_seen_at, watch_board")
       .order("created_at", { ascending: false }),
     supabase.from("profiles").select("id, restaurant_id, name").eq("role", "owner"),
   ]);
@@ -83,6 +90,7 @@ async function RestaurantList() {
               <span className="text-sm text-zinc-600 dark:text-zinc-400">
                 /{r.slug} · {dateFormat.format(new Date(r.created_at))}
               </span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">{tabletStatus(r.board_seen_at, r.watch_board)}</span>
               {owner && (
                 <span className="text-sm text-zinc-600 dark:text-zinc-400">
                   {strings.admin.owner}: {owner.name}
@@ -92,6 +100,15 @@ async function RestaurantList() {
             </div>
             <div className="flex items-start gap-2">
             {owner && <OwnerPassword ownerId={owner.id} />}
+            <form action={setWatchBoard.bind(null, r.id, !r.watch_board)}>
+              <button
+                type="submit"
+                className="h-11 rounded-xl border border-zinc-300 px-4 text-sm font-medium dark:border-zinc-700"
+                title="When on, customers cannot order while no tablet is open"
+              >
+                Tablet check: {r.watch_board ? "on" : "off"}
+              </button>
+            </form>
             <form action={setRestaurantActive}>
               <input type="hidden" name="restaurantId" value={r.id} />
               <input type="hidden" name="active" value={String(!r.is_active)} />

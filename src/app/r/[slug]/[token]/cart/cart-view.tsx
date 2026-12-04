@@ -15,6 +15,7 @@ export function CartView({
   slug,
   token,
   paused,
+  offline,
   payFirst,
   table,
   theme,
@@ -22,6 +23,7 @@ export function CartView({
   slug: string;
   token: string;
   paused: boolean;
+  offline: boolean;
   payFirst: boolean;
   table: string;
   theme: Theme;
@@ -88,7 +90,7 @@ export function CartView({
 
       {paused && (
         <p role="status" className="rounded-lg bg-amber-100 p-3 text-sm text-amber-900">
-          {t.pausedBanner}
+          {offline ? t.offlineBanner : t.pausedBanner}
         </p>
       )}
       {message && (

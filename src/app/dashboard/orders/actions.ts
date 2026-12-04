@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const STATUSES = ["awaiting_payment", "new", "preparing", "ready", "served", "cancelled"] as const;
 type Status = (typeof STATUSES)[number];
@@ -49,4 +50,14 @@ export async function setOrderingPaused(paused: boolean): Promise<boolean> {
   if (error) return false;
   revalidatePath("/dashboard/orders");
   return true;
+}
+
+/** Called by the open board every 30 s so customers are only offered ordering while someone can see orders. */
+export async function boardHeartbeat(): Promise<void> {
+  const session = await requireSession(["owner", "staff"]);
+  if (!session.restaurant) return;
+  await createAdminClient()
+    .from("restaurants")
+    .update({ board_seen_at: new Date().toISOString() })
+    .eq("id", session.restaurant.id);
 }

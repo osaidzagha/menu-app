@@ -19,5 +19,5 @@ async function Cart({ params }: { params: PageProps<"/r/[slug]/[token]/cart">["p
   const ctx = await getCustomerContext(slug, token);
   if (ctx.state === "invalid") return <Notice title={t.invalidTitle} body={t.invalidBody} />;
   if (ctx.state === "unavailable") return <Notice title={t.unavailableTitle} body={t.unavailableBody} />;
-  return <CartView slug={slug} token={token} paused={ctx.restaurant.paused} payFirst={ctx.restaurant.payFirst} table={ctx.table.label} theme={ctx.theme} />;
+  return <CartView slug={slug} token={token} paused={ctx.restaurant.paused} offline={ctx.restaurant.offline} payFirst={ctx.restaurant.payFirst} table={ctx.table.label} theme={ctx.theme} />;
 }
