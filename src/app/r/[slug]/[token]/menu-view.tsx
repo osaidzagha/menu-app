@@ -93,7 +93,7 @@ export function MenuView({
   return (
     <div style={themeStyle(theme)} className="adapt mx-auto flex min-h-dvh w-full max-w-2xl flex-col pb-28">
       <header>
-        <div className="h-4 bg-[var(--brand)]" />
+        <div className="h-4 border-b-2 border-[var(--gold)] bg-[var(--brand)]" />
         <div className="flex items-center gap-4 px-5 pt-6 pb-5">
           {restaurant.logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -122,7 +122,7 @@ export function MenuView({
         </div>
       )}
 
-      <div className="sticky top-0 z-10 mt-4 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="sticky top-0 z-10 mt-4 border-b border-zinc-200 bg-[var(--background)] dark:border-zinc-800">
         {menu.items.length >= SEARCH_FROM && (
           <div className="px-5 pt-3">
             <input
@@ -238,7 +238,7 @@ export function MenuView({
             <span>
               {t.viewCart} · {t.cartCount(count)}
             </span>
-            <span className="tnum">{formatFils(total)}</span>
+            <span className="tnum font-semibold text-[var(--gold-on-brand)]">{formatFils(total)}</span>
           </Link>
         </div>
       )}

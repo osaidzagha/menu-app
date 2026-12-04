@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f6f4;
-  --foreground: #141a16;
+  --background: #f6f2ea; /* oat: the 60 */
+  --foreground: #1a1a17;
+  --gold: #a8803a; /* champagne gold: the 10, fills and accents only */
+  --gold-on-brand: #e6cf98; /* gold text on the green cart bar */
 }
 
 @theme {
-  /* Sage-tinted neutrals: calmer than pure grey, still quiet. */
-  --color-zinc-50: #f6f8f6;
-  --color-zinc-100: #eef1ee;
-  --color-zinc-200: #e1e6e1;
-  --color-zinc-300: #cbd2cb;
-  --color-zinc-400: #9ba39c;
-  --color-zinc-500: #6e776f;
-  --color-zinc-600: #535b54;
-  --color-zinc-700: #3b423c;
-  --color-zinc-800: #262c27;
-  --color-zinc-900: #171c18;
-  --color-zinc-950: #0d110e;
+  /* Warm neutrals to sit on the oat background. */
+  --color-zinc-50: #faf8f3;
+  --color-zinc-100: #f0ece3;
+  --color-zinc-200: #e4dfd3;
+  --color-zinc-300: #cfc9ba;
+  --color-zinc-400: #a29c8c;
+  --color-zinc-500: #78725f;
+  --color-zinc-600: #5a5546;
+  --color-zinc-700: #403c31;
+  --color-zinc-800: #2a2822;
+  --color-zinc-900: #1b1a16;
+  --color-zinc-950: #0f0f0c;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
@@ -31,8 +33,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0b0e0c;
-    --foreground: #ebf0ec;
+    --background: #0d0e0b;
+    --foreground: #efece4;
+    --gold: #d4b06a;
   }
 }
 

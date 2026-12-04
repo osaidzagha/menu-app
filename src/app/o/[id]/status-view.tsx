@@ -94,11 +94,11 @@ export function StatusView({
                       done
                         ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
                         : now
-                          ? "border-[var(--brand)] text-[var(--brand)]"
+                          ? "border-[var(--gold)] text-[var(--gold)]"
                           : "border-zinc-300 text-transparent dark:border-zinc-700"
                     }`}
                   >
-                    {done ? "✓" : <span className={now ? "pulse-dot h-2.5 w-2.5 rounded-full bg-[var(--brand)]" : ""} />}
+                    {done ? "✓" : <span className={now ? "pulse-dot h-2.5 w-2.5 rounded-full bg-[var(--gold)]" : ""} />}
                   </span>
                   {i < steps.length - 1 && (
                     <span className={`w-0.5 flex-1 ${done ? "bg-[var(--brand)]" : "bg-zinc-200 dark:bg-zinc-800"}`} />
