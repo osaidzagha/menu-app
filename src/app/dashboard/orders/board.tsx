@@ -160,6 +160,23 @@ export function OrdersBoard({
     return () => clearInterval(loop);
   }, [started, hasOrderAlert, hasRequestAlert]);
 
+  // One soft chime when a new unpaid order shows up (pay-first mode). Orders already on screen at load stay quiet.
+  const knownUnpaid = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const ids = orders.filter((o) => o.status === "awaiting_payment").map((o) => o.id);
+    if (knownUnpaid.current === null) {
+      knownUnpaid.current = new Set(ids);
+      return;
+    }
+    const fresh = ids.filter((id) => !knownUnpaid.current!.has(id));
+    ids.forEach((id) => knownUnpaid.current!.add(id));
+    if (started && fresh.length > 0) {
+      try {
+        audio.current?.unpaid();
+      } catch {}
+    }
+  }, [orders, started]);
+
   function silence() {
     setAcked(new Set([...acked, ...pendingOrders.map((o) => o.id), ...pendingRequests.map((r) => r.id)]));
   }
