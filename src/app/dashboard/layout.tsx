@@ -35,8 +35,9 @@ async function Header() {
               ? [
                   { href: "/dashboard/menu", label: strings.nav.menu },
                   { href: "/dashboard/tables", label: strings.nav.tables },
-                  { href: "/dashboard/settings", label: strings.nav.settings },
                   { href: "/dashboard/history", label: "History" },
+                  { href: "/dashboard/settings", label: strings.nav.settings },
+                  { href: "/dashboard/account", label: "Account" },
                 ]
               : []),
           ]}
