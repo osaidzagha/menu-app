@@ -33,7 +33,8 @@ export const strings = {
   orders: {
     title: "Orders",
     startTitle: "Start your shift",
-    startBody: "Tap to turn on order alerts and keep this screen awake.",
+    startBody: "Tap to turn on order alerts and keep this screen awake. Customers can only order while this page is open.",
+    startTips: ["Keep the tablet plugged in.", "Turn the volume up.", "Leave this page open. Do not close it or switch apps."],
     start: "Tap to start",
     soundOff: "Sound is off. You will not hear new orders.",
     enableSound: "Turn sound on",

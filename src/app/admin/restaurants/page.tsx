@@ -26,6 +26,13 @@ export default function AdminRestaurantsPage() {
           <RestaurantList />
         </Suspense>
       </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">Recent errors</h2>
+        <Suspense fallback={<p>{strings.loading}</p>}>
+          <RecentErrors />
+        </Suspense>
+      </section>
     </main>
   );
 }
@@ -123,6 +130,31 @@ async function RestaurantList() {
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Amman" });
+
+async function RecentErrors() {
+  await requireSession(["super_admin"]);
+  const { data } = await createAdminClient()
+    .from("app_errors")
+    .select("id, created_at, path, message, digest")
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (!data?.length) return <p className="text-zinc-600 dark:text-zinc-400">No errors reported.</p>;
+  return (
+    <ul className="flex flex-col divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white text-sm shadow-sm dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/60">
+      {data.map((e) => (
+        <li key={e.id} className="flex flex-col gap-0.5 p-3">
+          <span className="text-zinc-600 dark:text-zinc-400">
+            {timeFormat.format(new Date(e.created_at))} · {e.path || "/"}
+          </span>
+          <span className="break-words">{e.message || "(no message)"}</span>
+          {e.digest && <span className="text-zinc-500">digest {e.digest}</span>}
+        </li>
+      ))}
     </ul>
   );
 }

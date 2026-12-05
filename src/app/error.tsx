@@ -1,8 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { strings } from "@/lib/strings";
+import { reportError } from "./report-error";
 
-export default function Error({ reset }: { error: Error; reset: () => void }) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    void reportError(window.location.pathname.replace(/\/(r|o)\/[^/]+(\/[^/]+)?/, "/$1/…"), error.message, error.digest ?? "");
+  }, [error]);
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 p-6 text-center">
       <h1 className="text-xl font-semibold">{strings.somethingWrong}</h1>

@@ -272,6 +272,11 @@ export function OrdersBoard({
           <div>
             <h1 className="text-lg font-semibold">{t.startTitle}</h1>
             <p className="text-sm text-emerald-50/90">{t.startBody}</p>
+            <ul className="mt-2 list-disc pl-5 text-sm text-emerald-50/90">
+              {t.startTips.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
           </div>
           <button type="button" onClick={() => void start()} className="h-12 shrink-0 rounded-xl bg-white px-8 font-semibold text-emerald-800 hover:bg-emerald-50">
             {t.start}
