@@ -9,7 +9,7 @@ const MODES = [
   { value: true, title: "Pay at the counter first", body: "Orders wait until staff tap Paid. Unpaid orders cancel after 15 minutes. Best for cafes and fast food." },
 ] as const;
 
-export function SettingsForm({ logoUrl, payFirst, reviewUrl }: { logoUrl: string | null; payFirst: boolean; reviewUrl: string }) {
+export function SettingsForm({ logoUrl, payFirst, reviewUrl, dayStartHour }: { logoUrl: string | null; payFirst: boolean; reviewUrl: string; dayStartHour: number }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, undefined);
   const [preview, setPreview] = useState<string | null>(logoUrl);
   const [removed, setRemoved] = useState(false);
@@ -105,6 +105,24 @@ export function SettingsForm({ logoUrl, payFirst, reviewUrl }: { logoUrl: string
         <p className="text-sm text-zinc-500">
           Find it in Google Business Profile: Get more reviews, then Share review form.
         </p>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">When does your business day start?</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          History groups orders into days from this time. If you stay open past midnight, choose a time after you close, for example 5:00 am.
+        </p>
+        <select
+          name="day_start_hour"
+          defaultValue={dayStartHour}
+          className="h-12 w-full max-w-xs rounded-xl border border-zinc-300 bg-white px-4 text-base dark:border-zinc-700 dark:bg-zinc-900"
+        >
+          {Array.from({ length: 12 }, (_, h) => (
+            <option key={h} value={h}>
+              {h === 0 ? "Midnight (default)" : `${h}:00 am`}
+            </option>
+          ))}
+        </select>
       </section>
 
       {state?.error && (

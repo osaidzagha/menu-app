@@ -9,7 +9,8 @@ import { BOARD_ORDER_SELECT, tableLabel, type BoardOrder } from "../orders/types
 const OFFSET = "+03:00";
 const DAY = 86_400_000;
 const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00${OFFSET}`));
-const ammanToday = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
+/** The current business day: before the restaurant's start hour it is still yesterday. */
+const ammanToday = (startHour: number) => new Date(Date.now() + (3 - startHour) * 3_600_000).toISOString().slice(0, 10);
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 
 const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Amman" });
@@ -38,16 +39,19 @@ async function Content({ searchParams }: { searchParams: PageProps<"/dashboard/h
   const session = await requireSession(["owner"]);
   const sp = await searchParams;
   const raw = typeof sp.d === "string" ? sp.d : "";
-  const today = ammanToday();
+  const supabase = await createClient();
+  const { data: venue } = await supabase.from("restaurants").select("day_start_hour").eq("id", session.restaurant!.id).single();
+  const startHour = venue?.day_start_hour ?? 0;
+  const hh = String(startHour).padStart(2, "0");
+  const today = ammanToday(startHour);
   const day = isDay(raw) && raw <= today ? raw : today;
 
-  const supabase = await createClient();
   const { data } = await supabase
     .from("orders")
     .select(BOARD_ORDER_SELECT)
     .eq("restaurant_id", session.restaurant!.id)
-    .gte("created_at", `${day}T00:00:00${OFFSET}`)
-    .lt("created_at", `${shift(day, 1)}T00:00:00${OFFSET}`)
+    .gte("created_at", `${day}T${hh}:00:00${OFFSET}`)
+    .lt("created_at", `${shift(day, 1)}T${hh}:00:00${OFFSET}`)
     .order("created_at", { ascending: false })
     .limit(500);
   const orders = (data ?? []) as unknown as BoardOrder[];
@@ -61,7 +65,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/dashboard/h
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">History</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{longDay.format(new Date(`${day}T00:00:00Z`))}</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            {longDay.format(new Date(`${day}T00:00:00Z`))}
+            {startHour > 0 && ` (from ${startHour}:00 until ${startHour}:00 the next morning)`}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Link href={`/dashboard/history?d=${shift(day, -1)}`} className={nav}>

@@ -47,9 +47,12 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   const payFirst = String(formData.get("pay_first") ?? "") === "true";
   const reviewUrl = cleanReviewUrl(String(formData.get("google_review_url") ?? ""));
   if (reviewUrl === undefined) return { error: "That is not a Google link. Copy the review link from your Google Business profile." };
-  const updates: { pay_first: boolean; google_review_url: string | null; logo_url?: string | null } = {
+  const dayStart = Number(formData.get("day_start_hour") ?? 0);
+  if (!Number.isInteger(dayStart) || dayStart < 0 || dayStart > 11) return { error: "Choose a valid time for the start of your day." };
+  const updates: { pay_first: boolean; google_review_url: string | null; day_start_hour: number; logo_url?: string | null } = {
     pay_first: payFirst,
     google_review_url: reviewUrl,
+    day_start_hour: dayStart,
   };
 
   const { data: current } = await supabase.from("restaurants").select("logo_url").eq("id", restaurantId).single();
