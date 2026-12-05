@@ -173,6 +173,8 @@ export function OrdersBoard({
       return;
     }
     setNotice(null);
+    // Staff just handled this order (for example tapped Paid): do not sound the new-order alarm for it.
+    if (from === "awaiting_payment") setAcked((a) => new Set([...a, order.id]));
     await refetch();
     if (undoTimer.current) clearTimeout(undoTimer.current);
     setUndo({
